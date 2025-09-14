@@ -25,20 +25,22 @@ export function QRScanner({ onScan }) {
         videoRef.current.setAttribute("muted", true)
         videoRef.current.muted = true
         videoRef.current.style.display = "block"
-        setTimeout(() => {
+        if (videoRef.current.paused) {
           videoRef.current.play().catch(e => console.log("Error al reproducir video:", e))
-        }, 500)
+        }
         streamRef.current = stream
         setIsScanning(true)
 
-        // Aquí usas la librería para escanear el QR
-        codeReader.current = new BrowserMultiFormatReader()
-        codeReader.current.decodeFromVideoElement(videoRef.current, (result, err) => {
-          if (result) {
-            onScan(result.getText())
-            stopScanning()
-          }
-        })
+        // Usa canplay para iniciar el escaneo
+        videoRef.current.oncanplay = () => {
+          codeReader.current = new BrowserMultiFormatReader()
+          codeReader.current.decodeFromVideoElement(videoRef.current, (result, err) => {
+            if (result) {
+              onScan(result.getText())
+              stopScanning()
+            }
+          })
+        }
       }
     } catch (err) {
       setError("No se pudo acceder a la cámara. Por favor permite el acceso y verifica que no esté siendo usada por otra app.")
