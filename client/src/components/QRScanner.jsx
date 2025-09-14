@@ -19,8 +19,12 @@ export function QRScanner({ onScan }) {
 
       if (videoRef.current) {
         videoRef.current.srcObject = stream
-        videoRef.current.setAttribute("playsinline", true) // importante para iOS
-        videoRef.current.play() // fuerza el play en móviles
+        videoRef.current.setAttribute("playsinline", true)
+        videoRef.current.setAttribute("muted", true) // <-- agrega esto
+        videoRef.current.muted = true
+        setTimeout(() => {
+          videoRef.current.play().catch(e => console.log("Error al reproducir video:", e))
+        }, 100) // <-- retrasa el play para asegurar el stream
         streamRef.current = stream
         setIsScanning(true)
 
@@ -89,7 +93,14 @@ export function QRScanner({ onScan }) {
       ) : (
         <div className="space-y-4">
           <div className="relative bg-black rounded-lg overflow-hidden">
-            <video ref={videoRef} autoPlay playsInline className="w-full h-64 object-cover" />
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className="w-full h-64 object-cover"
+              style={{ background: "#000" }}
+            />
             <div className="absolute inset-0 border-2 border-orange-500 rounded-lg">
               <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-48 h-48 border-2 border-orange-500 rounded-lg"></div>
             </div>
