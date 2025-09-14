@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react"
 import { Camera, X } from "lucide-react"
+import { BrowserMultiFormatReader } from '@zxing/library'
 
 export function QRScanner({ onScan }) {
   const [isScanning, setIsScanning] = useState(false)
@@ -7,24 +8,41 @@ export function QRScanner({ onScan }) {
   const videoRef = useRef(null)
   const streamRef = useRef(null)
 
+  const codeReader = useRef(null)
+
   const startScanning = async () => {
     try {
       setError("")
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
+        video: { facingMode: { ideal: "environment" } }
       })
 
       if (videoRef.current) {
         videoRef.current.srcObject = stream
+        videoRef.current.setAttribute("playsinline", true) // importante para iOS
+        videoRef.current.play() // fuerza el play en móviles
         streamRef.current = stream
         setIsScanning(true)
+
+        codeReader.current = new BrowserMultiFormatReader()
+        codeReader.current.decodeFromVideoElement(videoRef.current, (result, err) => {
+          if (result) {
+            onScan(result.getText())
+            stopScanning()
+          }
+        })
       }
     } catch (err) {
-      setError("No se pudo acceder a la cámara. Por favor permite el acceso.")
+      setError("No se pudo acceder a la cámara. Por favor permite el acceso y verifica que no esté siendo usada por otra app.")
+      console.error("Error al acceder a la cámara:", err)
     }
   }
 
   const stopScanning = () => {
+    if (codeReader.current) {
+      codeReader.current.reset()
+      codeReader.current = null
+    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop())
       streamRef.current = null
