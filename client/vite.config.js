@@ -1,7 +1,32 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from "vite"
+import react from "@vitejs/plugin-react"
+import { VitePWA } from "vite-plugin-pwa"
 
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      manifest: {
+        name: 'Proyecto Final PP4',
+        short_name: 'PP4',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#fafafa',
+        theme_color: '#ea580c',
+        description: 'App de gestión de restaurante y pedidos.',
+        icons: [
+          {
+            src: '/logo.png',
+            sizes: '500x500',
+            type: 'image/png'
+          }
+        ]
+      }
+    })
+  ],
+  server: {
+    port: 3000,
+    open: true,
+  },
 })
