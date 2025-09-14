@@ -16,25 +16,21 @@ export function QRScanner({ onScan }) {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: "environment" } }
       })
+      console.log("Stream obtenido:", stream);
+      console.log("Stream tracks:", stream.getVideoTracks());
 
       if (videoRef.current) {
         videoRef.current.srcObject = stream
         videoRef.current.setAttribute("playsinline", true)
-        videoRef.current.setAttribute("muted", true) // <-- agrega esto
+        videoRef.current.setAttribute("muted", true)
         videoRef.current.muted = true
+        videoRef.current.style.display = "block"
         setTimeout(() => {
           videoRef.current.play().catch(e => console.log("Error al reproducir video:", e))
-        }, 100) // <-- retrasa el play para asegurar el stream
+        }, 500)
         streamRef.current = stream
+        console.log("Cambiando a escaneo...");
         setIsScanning(true)
-
-        codeReader.current = new BrowserMultiFormatReader()
-        codeReader.current.decodeFromVideoElement(videoRef.current, (result, err) => {
-          if (result) {
-            onScan(result.getText())
-            stopScanning()
-          }
-        })
       }
     } catch (err) {
       setError("No se pudo acceder a la cámara. Por favor permite el acceso y verifica que no esté siendo usada por otra app.")
@@ -78,8 +74,20 @@ export function QRScanner({ onScan }) {
         </div>
       )}
 
-      {!isScanning ? (
-        <div className="space-y-4">
+      <div className="space-y-4">
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          width="400"
+          height="300"
+          style={{
+            background: "#000",
+            display: isScanning ? "block" : "none"
+          }}
+        />
+        {!isScanning ? (
           <button
             onClick={startScanning}
             className="w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2"
@@ -87,36 +95,19 @@ export function QRScanner({ onScan }) {
             <Camera className="w-5 h-5" />
             <span>Abrir Cámara</span>
           </button>
-
-          {/* Eliminado botón de ingreso manual */}
-        </div>
-      ) : (
-        <div className="space-y-4">
-          <div className="relative bg-black rounded-lg overflow-hidden">
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              className="w-full h-64 object-cover"
-              style={{ background: "#000" }}
-            />
-            <div className="absolute inset-0 border-2 border-orange-500 rounded-lg">
-              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-48 h-48 border-2 border-orange-500 rounded-lg"></div>
-            </div>
-          </div>
-
-          <button
-            onClick={stopScanning}
-            className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2"
-          >
-            <X className="w-5 h-5" />
-            <span>Cancelar</span>
-          </button>
-
-          <p className="text-sm text-gray-500 text-center">Apunta la cámara hacia el código QR de tu mesa</p>
-        </div>
-      )}
+        ) : (
+          <>
+            <button
+              onClick={stopScanning}
+              className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2"
+            >
+              <X className="w-5 h-5" />
+              <span>Cancelar</span>
+            </button>
+            <p className="text-sm text-gray-500 text-center">Apunta la cámara hacia el código QR de tu mesa</p>
+          </>
+        )}
+      </div>
     </div>
   )
 }
