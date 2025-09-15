@@ -54,7 +54,7 @@ npm run prisma:migrate
 Para generar el cliente de Prisma:
 
 ```bash
-npm run prisma:generate
+npm run prisma:migrate
 ```
 
 ### 3. (Opcional) Explorar la Base de Datos con Prisma Studio
