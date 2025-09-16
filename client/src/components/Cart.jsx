@@ -225,7 +225,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
             </div>
             <button
               onClick={handleOrder}
-              className="w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-3 px-4 rounded-l transition-colors"
+              className="w-full bg-orange-600 hover:bg-orange-700 text-white font-medium py-3 px-4 rounded-xl transition-colors"
             >
               Realizar Pedido - Mesa {tableNumber}
             </button>

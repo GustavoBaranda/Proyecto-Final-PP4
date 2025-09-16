@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { MenuSection } from "./MenuSection"
 import { Cart } from "./Cart"
-import { Handbag, MapPin, Menu, X } from "lucide-react"
+import { Handbag, MapPin } from "lucide-react"
+import { BurgerMenu } from "./BurgerMenu"
 
 const menuItems = [
   // Hamburguesas
@@ -72,64 +73,10 @@ const menuItems = [
   },
 ]
 
-function BurgerAccordionMenu({ onSelect }) {
-  const [open, setOpen] = useState(false)
-
-  const options = [
-    { label: "Hamburguesas", icon: "🍔", value: "hamburguesas" },
-    { label: "Acompañamientos", icon: "🍟", value: "acompañamientos" },
-    { label: "Cervezas", icon: "🍺", value: "cervezas" },
-    { label: "Gaseosas", icon: "🥤", value: "gaseosas" },
-  ]
-
-  return (
-    <div className="relative">
-      <button
-        className="w-10 h-10 bg-orange-600 hover:bg-orange-700 text-white rounded-full flex items-center justify-center transition-colors"
-        onClick={() => setOpen((prev) => !prev)}
-      >
-        {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-      </button>
-      {open && (
-        <div
-          className="
-            fixed inset-0 bg-orange-600 z-50 flex flex-col items-center justify-center
-            rounded-none shadow-none
-            md:absolute md:right-0 md:mt-2 md:bg-orange-600 md:rounded-xl md:shadow md:py-6 md:px-6 md:min-w-[220px]
-          "
-        >
-          <h2 className="text-2xl font-bold text-white mb-6">Menú</h2>
-          <div className="space-y-4 w-full max-w-xs mx-auto">
-            {options.map((opt) => (
-              <button
-                key={opt.value}
-                className="w-full flex items-center space-x-4 bg-transparent hover:bg-orange-700 rounded-lg px-2 py-3 transition"
-                onClick={() => {
-                  onSelect(opt.value)
-                  setOpen(false)
-                }}
-              >
-                <span className="text-4xl">{opt.icon}</span>
-                <span className="text-lg text-white font-medium">{opt.label}</span>
-              </button>
-            ))}
-          </div>
-          {/* Botón cerrar en móviles */}
-          <button
-            className="absolute top-4 right-4 text-white"
-            onClick={() => setOpen(false)}
-          >
-            <X className="w-8 h-8" />
-          </button>
-        </div>
-      )}
-    </div>
-  )
-}
-
 export function RestaurantApp({ tableNumber }) {
   const [cart, setCart] = useState([])
   const [showCart, setShowCart] = useState(false)
+  const [selectedSection, setSelectedSection] = useState(null)
 
   const addToCart = (item) => {
     setCart((prevCart) => {
@@ -166,8 +113,18 @@ export function RestaurantApp({ tableNumber }) {
     return cart.reduce((total, item) => total + item.price * item.quantity, 0)
   }
 
+  // Filtrado por categoría
   const hamburguesas = menuItems.filter((item) => item.category === "hamburguesas")
   const cervezas = menuItems.filter((item) => item.category === "cervezas")
+
+  // Puedes agregar más categorías aquí si tienes más en tu menú
+  const sections = [
+    { key: "hamburguesas", title: "🍔 Hamburguesas", items: hamburguesas },
+    { key: "cervezas", title: "🍺 Cervezas", items: cervezas },
+    // Ejemplo para acompañamientos y gaseosas si agregas esos productos
+    // { key: "acompañamientos", title: "🍟 Acompañamientos", items: acompañamientos },
+    // { key: "gaseosas", title: "🥤 Gaseosas", items: gaseosas },
+  ]
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -201,18 +158,33 @@ export function RestaurantApp({ tableNumber }) {
                   </span>
                 )}
               </button>
-              {/* Menú hamburguesa acordeón */}
-              <BurgerAccordionMenu onSelect={(section) => {
-                // Aquí puedes filtrar el menú o hacer scroll a la sección
-              }} />
+              {/* Menú hamburguesa */}
+              <BurgerMenu onSelect={setSelectedSection} />
             </div>
           </div>
         </div>
-      </header>       
+      </header>
       {/* Menu */}
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-8">
-        <MenuSection title="🍔 Hamburguesas" items={hamburguesas} onAddToCart={addToCart} />
-        <MenuSection title="🍺 Cervezas" items={cervezas} onAddToCart={addToCart} />
+        {selectedSection
+          ? sections
+              .filter((section) => section.key === selectedSection)
+              .map((section) => (
+                <MenuSection
+                  key={section.key}
+                  title={section.title}
+                  items={section.items}
+                  onAddToCart={addToCart}
+                />
+              ))
+          : sections.map((section) => (
+              <MenuSection
+                key={section.key}
+                title={section.title}
+                items={section.items}
+                onAddToCart={addToCart}
+              />
+            ))}
       </main>
 
       {/* Cart Modal */}
@@ -226,5 +198,5 @@ export function RestaurantApp({ tableNumber }) {
         totalPrice={getTotalPrice()}
       />
     </div>
-  );
+  )
 }
