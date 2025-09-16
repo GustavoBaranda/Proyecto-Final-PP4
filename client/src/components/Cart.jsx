@@ -188,10 +188,18 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
               <p className="text-gray-700 mb-2">
                 {paymentMethod === "Efectivo" || paymentMethod === "Tarjeta"
                   ? "Un miembro del personal se acercará a tu mesa para finalizar la orden."
-                  : "Por favor, sigue las instrucciones para completar el pago con MercadoPago."}
+                  : "Por favor, haz clic en el botón para redirigirte a MercadoPago y completar el pago."}
               </p>
               <p className="text-gray-700 mb-2 font-semibold">Forma de pago: {paymentMethod}</p>
               <p className="font-semibold">Mesa: {tableNumber}</p>
+              {paymentMethod === "MercadoPago" && (
+                <button
+                  className="mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-xl transition-colors"
+                  onClick={() => window.open("https://www.mercadopago.com.ar/", "_blank")}
+                >
+                  Ir a MercadoPago
+                </button>
+              )}
             </div>
           </div>
         )}
