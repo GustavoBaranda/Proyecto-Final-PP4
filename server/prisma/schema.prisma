@@ -1,0 +1,130 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Definición de modelos
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Usuario {
+  id       Int    @id @default(autoincrement()) @map("id_usuario")
+  nombre   String
+  rol      RolUsuario
+  email    String @unique
+  password String
+
+  @@map("usuarios")
+}
+
+enum RolUsuario {
+  MESERO
+  COCINERO
+  ADMIN
+}
+
+model Mesa {
+  id        Int      @id @default(autoincrement()) @map("id_mesa")
+  codigoQR  String   @map("codigo_qr")
+  pedidos   Pedido[]
+
+  @@map("mesas")
+}
+
+model Producto {
+  id          Int                     @id @default(autoincrement()) @map("id_producto")
+  nombre      String
+  descripcion String
+  precio      Float
+  detalles    ProductoDetallePedido[]
+
+  @@map("productos")
+}
+
+model Pedido {
+  id         Int             @id @default(autoincrement()) @map("id_pedido")
+  idCliente  Int?            @map("id_cliente")
+  mesa       Mesa            @relation(fields: [idMesa], references: [id])
+  idMesa     Int             @map("id_mesa")
+  estado     EstadoPedido
+  fechaHora  DateTime        @default(now()) @map("fecha_hora")
+  nombre     String
+  email      String
+  detalles   DetallePedido[]
+  pagos      Pago[]
+
+  @@map("pedidos")
+}
+
+enum EstadoPedido {
+  PENDIENTE
+  PAGADO
+  EN_PREPARACION
+  DESPACHADO
+  ENTREGADO
+}
+
+model DetallePedido {
+  id        Int                     @id @default(autoincrement()) @map("id_detalle")
+  pedido    Pedido                  @relation(fields: [idPedido], references: [id])
+  idPedido  Int                     @map("id_pedido")
+  cantidad  Int
+  subtotal  Float
+  productos ProductoDetallePedido[]
+
+  @@map("detalle_pedidos")
+}
+
+model ProductoDetallePedido {
+  producto      Producto      @relation(fields: [idProducto], references: [id])
+  idProducto    Int          @map("id_producto")
+  detallePedido DetallePedido @relation(fields: [idDetalle], references: [id])
+  idDetalle     Int          @map("id_detalle")
+
+  @@id([idProducto, idDetalle])
+  @@map("producto_detalle_pedidos")
+}
+
+model Pago {
+  id        Int          @id @default(autoincrement()) @map("id_pago")
+  pedido    Pedido       @relation(fields: [idPedido], references: [id])
+  idPedido  Int          @map("id_pedido")
+  metodo    MetodoPago
+  estado    EstadoPago
+  monto     Float
+
+  @@map("pagos")
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TARJETA
+  APP
+}
+
+enum EstadoPago {
+  PENDIENTE
+  CONFIRMADO
+}
