@@ -4,6 +4,7 @@ import { useState } from "react"
 export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, tableNumber, totalPrice }) {
   const [showPayment, setShowPayment] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState("")
+  const [email, setEmail] = useState("")
   const [step, setStep] = useState("cart") // "cart", "payment", "final"
 
   const handleOrder = () => {
@@ -16,13 +17,20 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
   }
 
   const handlePayment = () => {
-    // Aquí podrías enviar el pedido y método de pago al backend
-    console.log("Pedido:", {
+    const pedido = {
       mesa: tableNumber,
       items: items,
       total: totalPrice,
       metodoPago: paymentMethod,
-    })
+      email: email,
+      estadoPago:
+        paymentMethod === "MercadoPago"
+          ? "pagado"
+          : (paymentMethod === "Efectivo" || paymentMethod === "Tarjeta")
+          ? "pendiente"
+          : undefined
+    }
+    console.log("Pedido enviado:", JSON.stringify(pedido, null, 2))
     setStep("final")
   }
 
@@ -127,7 +135,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
               <div>
                 <label className="block font-medium mb-2">Método de pago:</label>
                 <select
-                  className="w-full border rounded px-3 py-2"
+                  className="w-full border rounded px-3 py-2 mb-4"
                   value={paymentMethod}
                   onChange={e => setPaymentMethod(e.target.value)}
                 >
@@ -136,6 +144,22 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                   <option value="Tarjeta">Tarjeta</option>
                   <option value="MercadoPago">MercadoPago</option>
                 </select>
+                {paymentMethod && (
+                  <div className="mt-2">
+                    <label className="block font-medium mb-2" htmlFor="email">
+                      Correo para envío de comprobante:
+                    </label>
+                    <input
+                      id="email"
+                      type="email"
+                      className="w-full border rounded px-3 py-2"
+                      placeholder="tu@email.com"
+                      value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                )}
               </div>
             </div>
             <div className="w-full border-b"></div>
@@ -147,9 +171,9 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                 Volver
               </button>
               <button
-                disabled={!paymentMethod}
+                disabled={!paymentMethod || !email}
                 onClick={handlePayment}
-                className={`flex-1 bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-orange-400 ${!paymentMethod ? "opacity-50 cursor-not-allowed" : ""}`}
+                className={`flex-1 bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-orange-400 ${(!paymentMethod || !email) ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 Confirmar Pedido
               </button>
