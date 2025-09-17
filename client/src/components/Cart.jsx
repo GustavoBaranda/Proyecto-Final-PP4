@@ -55,13 +55,22 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
 
         {/* Contenido según el paso */}
         {step === "cart" && (
-          <div className="flex-1 overflow-y-auto p-2 bg-orange-100">
-            {items.length === 0 ? (
-              <div className="text-center py-8">
-                <ShoppingBag className="w-12 h-12 text-orange-300 mx-auto mb-4" />
-                <p className="text-orange-500">Tu carrito está vacío</p>
+          <div className="flex-1 overflow-y-auto p-2 bg-orange-100 rounded-b-2xl">
+            {items.length === 0 && (
+              <div className="flex flex-1 flex-col items-center justify-center bg-orange-100 py-6 h-full">
+                <ShoppingBag className="w-20 h-20 text-orange-300 mb-6" />
+                <h3 className="text-2xl font-bold text-orange-700 mb-2 text-center">¡Tu carrito está vacío!</h3>
+                <p className="text-orange-600 mb-6 text-center">Agrega productos para comenzar tu pedido.</p>
+                <div className="w-full border-b border-orange-500 mb-6"></div>
+                <button
+                  onClick={onClose}
+                  className="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors"
+                >
+                  Volver al menú
+                </button>
               </div>
-            ) : (
+            )}
+            {items.length > 0 && (
               <div className="space-y-4">
                 {items.map((item) => (
                   <div key={item.id} className="flex bg-orange-50 p-4 items-center space-x-4 border border-orange-200 rounded-xl">
