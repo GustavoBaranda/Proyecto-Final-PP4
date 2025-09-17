@@ -77,11 +77,12 @@ export function RestaurantApp({ tableNumber }) {
   const [cart, setCart] = useState([])
   const [showCart, setShowCart] = useState(false)
   const [selectedSection, setSelectedSection] = useState(null)
+  const [addMessage, setAddMessage] = useState("")
+  const [purchaseCompleted, setPurchaseCompleted] = useState(false) // Nuevo estado
 
   const addToCart = (item) => {
     setCart((prevCart) => {
       const existingItem = prevCart.find((cartItem) => cartItem.id === item.id)
-
       if (existingItem) {
         return prevCart.map((cartItem) =>
           cartItem.id === item.id ? { ...cartItem, quantity: cartItem.quantity + 1 } : cartItem,
@@ -90,6 +91,8 @@ export function RestaurantApp({ tableNumber }) {
         return [...prevCart, { ...item, quantity: 1 }]
       }
     })
+    setAddMessage(`"${item.name}" agregado al carrito`)
+    setTimeout(() => setAddMessage(""), 1800)
   }
 
   const removeFromCart = (itemId) => {
@@ -126,11 +129,20 @@ export function RestaurantApp({ tableNumber }) {
     // { key: "gaseosas", title: "🥤 Gaseosas", items: gaseosas },
   ]
 
+  // Nuevo: función para finalizar pedido y mostrar mensaje según dispositivo
+  const handleFinishOrder = (deviceType) => {
+    // Aquí podrías agregar lógica según el dispositivo si lo necesitas
+    setPurchaseCompleted(true)
+    setCart([]) // Vacía el carrito
+    setShowCart(false) // Cierra el modal del carrito
+    setTimeout(() => setPurchaseCompleted(false), 3000) // Oculta el mensaje después de 3 segundos
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 relative">
       {/* Header */}
       <header className="bg-white shadow-sm sticky top-0 z-40">
-        <div className="max-w-4xl mx-auto px-4 py-4">
+        <div className="max-w-4xl mx-auto px-4 py-4 relative">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               {/* Logo */}
@@ -162,6 +174,20 @@ export function RestaurantApp({ tableNumber }) {
               <BurgerMenu onSelect={setSelectedSection} />
             </div>
           </div>
+          {/* Mensaje flotante fuera del flex */}
+          {addMessage && (
+            <div
+              className="absolute !right-4 top-full mt-2 max-w-[400px] bg-orange-600 text-white p-3 rounded-xl shadow-lg font-semibold text-center z-50 transition-all"
+            >
+              {addMessage}
+            </div>
+          )}
+          {/* Mensaje de compra realizada */}
+          {purchaseCompleted && (
+            <div className="fixed top-10 left-1/2 transform -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-xl shadow-lg z-50 font-bold">
+              ¡Compra realizada!
+            </div>
+          )}
         </div>
       </header>
       {/* Menu */}
@@ -186,7 +212,6 @@ export function RestaurantApp({ tableNumber }) {
               />
             ))}
       </main>
-
       {/* Cart Modal */}
       <Cart
         isOpen={showCart}
@@ -196,6 +221,9 @@ export function RestaurantApp({ tableNumber }) {
         onUpdateQuantity={updateQuantity}
         tableNumber={tableNumber}
         totalPrice={getTotalPrice()}
+        // Nuevo: pasa la función y el estado del carrito
+        onFinishOrder={handleFinishOrder}
+        cartIsEmpty={cart.length === 0}
       />
     </div>
   )

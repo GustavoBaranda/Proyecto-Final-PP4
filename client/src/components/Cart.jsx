@@ -1,12 +1,18 @@
-import { X, Minus, Plus, ShoppingBag, MessageSquare } from "lucide-react"
-import { useState } from "react"
+import { X, Minus, Plus, ShoppingBag, MessageSquare, User, ArrowRight, PhoneCall } from "lucide-react"
+import { useState, useEffect } from "react"
 
-export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, tableNumber, totalPrice }) {
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, tableNumber, totalPrice, onFinishOrder }) {
   const [showPayment, setShowPayment] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState("")
   const [email, setEmail] = useState("")
   const [note, setNote] = useState("")
+  const [userName, setUserName] = useState("")
   const [step, setStep] = useState("cart") // "cart", "payment", "final"
+  const [finalAction, setFinalAction] = useState(""); // Nuevo estado
+  const [showFinalModal, setShowFinalModal] = useState(false);
+  const [finalMessage, setFinalMessage] = useState("");
 
   const handleOrder = () => {
     if (items.length === 0) {
@@ -18,8 +24,12 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
   }
 
   const handlePayment = () => {
+    const now = new Date();
     const pedido = {
       mesa: tableNumber,
+      usuario: userName,
+      fecha: now.toLocaleDateString(),
+      hora: now.toLocaleTimeString(),
       items: items,
       total: totalPrice,
       metodoPago: paymentMethod,
@@ -32,9 +42,56 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
           ? "pendiente"
           : undefined
     }
-    console.log("Pedido enviado:", JSON.stringify(pedido, null, 2))
-    setStep("final")
+    console.log("Pedido enviado:", JSON.stringify(pedido, null, 2));
+    // Si tienes una función para finalizar el pedido, llámala aquí
+    if (typeof onFinishOrder === "function") {
+      onFinishOrder();
+    }
+    setStep("final");
   }
+
+  function enviarPedidoFinal(accion) {
+    const now = new Date();
+    const pedido = {
+      mesa: tableNumber,
+      usuario: userName,
+      fecha: now.toLocaleDateString(),
+      hora: now.toLocaleTimeString(),
+      items: items,
+      total: totalPrice,
+      metodoPago: paymentMethod,
+      email: email,
+      nota: note,
+      estadoPago:
+        paymentMethod === "MercadoPago"
+          ? "pagado"
+          : (paymentMethod === "Efectivo" || paymentMethod === "Tarjeta")
+          ? "pendiente"
+          : undefined,
+      accionFinal: accion
+    }
+    console.log("Pedido enviado:", JSON.stringify(pedido, null, 2))
+
+    // Mensaje según acción
+    if (accion === "Llamar al mozo") {
+      setFinalMessage("Un mozo se acercará a tu mesa para cobrarte.");
+    } else if (accion === "Acercarse al mostrador") {
+      setFinalMessage("Por favor, acércate al mostrador para realizar el pago.");
+    }
+    setShowFinalModal(true);
+  }
+
+  // Reinicia el paso al abrir/cerrar el modal, excepto si está en "final"
+  useEffect(() => {
+    if (!isOpen && step !== "final") {
+      setStep("cart")
+      setShowPayment(false)
+      setPaymentMethod("")
+      setEmail("")
+      setNote("")
+      setUserName("")
+    }
+  }, [isOpen])
 
   if (!isOpen) return null
 
@@ -42,7 +99,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
     <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl sm:rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col">
         {/* Header uniforme */}
-        <div className={`flex items-center justify-between rounded-t-xl p-6 border-b border-orange-500 bg-orange-100`}>
+        <div className={`flex items-center justify-between rounded-t-xl p-6 border-b-2 border-orange-500 bg-orange-100`}>
           <h2 className="text-xl font-bold text-orange-700 transition-colors">
             {step === "cart" && "Tu Pedido"}
             {step === "payment" && "Resumen y Pago"}
@@ -120,30 +177,34 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
 
         {step === "payment" && (
           <>
-            <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-orange-100 rounded-b-2xl">
+            <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-orange-100 rounded-b-2xl scroll-orange">
               <div>
                 <h3 className="font-bold mb-2 text-orange-700">Mesa: {tableNumber}</h3>
-                <table className="w-full text-left mb-4">
-                  <thead>
-                    <tr className="border-b border-orange-500">
-                      <th className="py-2 font-medium text-orange-700">Producto</th>
-                      <th className="py-2 font-medium text-orange-700 text-center">Cant.</th>
-                      <th className="py-2 font-medium text-orange-700 text-end">Precio</th>
-                      <th className="py-2 font-medium text-orange-700 text-end">Subtotal</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {items.map((item) => (
-                      <tr key={item.id} className="border-b border-orange-200 last:border-b-0">
-                        <td className="py-2 text-orange-700">{item.name}</td>
-                        <td className="py-2 text-center text-orange-700">{item.quantity}</td>
-                        <td className="py-2 text-end text-orange-700">${item.price.toFixed(2)}</td>
-                        <td className="py-2 font-semibold text-end text-orange-700">${(item.price * item.quantity).toFixed(2)}</td>
+                {/* Lista de productos al final */}
+                <div className="w-full mt-6 border border-orange-300 rounded-xl bg-white p-4">
+                  <h4 className="text-lg font-bold text-orange-700 mb-2 text-center">Productos pedidos</h4>
+                  <table className="w-full text-left mb-4">
+                    <thead>
+                      <tr className="border-b border-orange-500">
+                        <th className="py-2 font-medium text-orange-700">Producto</th>
+                        <th className="py-2 font-medium text-orange-700 text-center">Cant.</th>
+                        <th className="py-2 font-medium text-orange-700 text-end">Precio</th>
+                        <th className="py-2 font-medium text-orange-700 text-end">Subtotal</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <div className="font-bold text-lg mb-4 text-orange-700">Total: ${totalPrice.toFixed(2)}</div>
+                    </thead>
+                    <tbody>
+                      {items.map((item) => (
+                        <tr key={item.id} className="border-b border-orange-200 last:border-b-0">
+                          <td className="py-2 text-orange-700">{item.name}</td>
+                          <td className="py-2 text-center text-orange-700">{item.quantity}</td>
+                          <td className="py-2 text-end text-orange-700">${item.price.toFixed(2)}</td>
+                          <td className="py-2 font-semibold text-end text-orange-700">${(item.price * item.quantity).toFixed(2)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="font-bold text-lg mb-4 text-orange-700 text-end">Total: ${totalPrice.toFixed(2)}</div>
+                </div>
               </div>
               <div>
                 <label className="block font-medium mb-2 text-orange-700">Método de pago:</label>
@@ -170,7 +231,13 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                       value={email}
                       onChange={e => setEmail(e.target.value)}
                       required
+                      onKeyUp={e => setEmail(e.target.value)}
                     />
+                    {email && !emailRegex.test(email) && (
+                      <div className="text-red-600 text-sm mb-2">
+                        Ingresa un correo electrónico válido.
+                      </div>
+                    )}
                     <label className="font-medium mb-2 flex items-center gap-2 text-orange-700" htmlFor="note">
                       <MessageSquare className="w-5 h-5 text-orange-500" />
                       Notas / Observaciones / Sugerencias:
@@ -189,6 +256,17 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                   </div>
                 )}
               </div>
+              <div>
+                <label className="block font-medium mb-2 text-orange-700">Nombre del usuario:</label>
+                <input
+                  type="text"
+                  className="w-full border border-orange-500 rounded px-3 py-2 mb-2 focus:outline-none focus:ring-2 focus:ring-orange-500 transition text-orange-700 bg-orange-50 placeholder-orange-700"
+                  placeholder="Tu nombre"
+                  value={userName}
+                  onChange={e => setUserName(e.target.value)}
+                  required
+                />
+              </div>
             </div>
             <div className="w-full border-b border-orange-500"></div>
             <div className="p-6 flex gap-3 bg-orange-100 rounded-b-2xl">
@@ -199,9 +277,9 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                 Volver
               </button>
               <button
-                disabled={!paymentMethod || !email}
-                onClick={handlePayment}
-                className={`flex-1 bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-orange-400 ${(!paymentMethod || !email) ? "opacity-50 cursor-not-allowed" : ""}`}
+                disabled={!paymentMethod || !email || !userName || !emailRegex.test(email)}
+                onClick={() => setStep("final")}
+                className={`flex-1 bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-orange-400 ${(!paymentMethod || !email || !userName || !emailRegex.test(email)) ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 Confirmar Pedido
               </button>
@@ -213,40 +291,103 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
           <div className="flex-1 flex flex-col items-center justify-center p-8 bg-orange-100">
             <div className="text-center mb-2">
               <h3 className="text-2xl font-bold text-orange-700 mb-4">¡Pedido en proceso!</h3>
-              <p className="text-gray-700 mb-2">
-                {paymentMethod === "Efectivo" || paymentMethod === "Tarjeta"
-                  ? "Un miembro del personal se acercará a tu mesa para finalizar la orden."
-                  : "Por favor, haz clic en el botón para redirigirte a MercadoPago y completar el pago."}
+              <p className="text-gray-700 mb-2 font-semibold">
+                <span className="font-bold text-orange-700">Forma de pago:</span> {paymentMethod}
               </p>
-              <p className="text-gray-700 mb-2 font-semibold">Forma de pago: {paymentMethod}</p>
-              <p className="font-semibold text-orange-700">Mesa: {tableNumber}</p>
-              {paymentMethod === "MercadoPago" && (
-                <div className="flex flex-col items-center mt-4">
-                  <img
-                    src="/mercadopago-logo.png"
-                    alt="MercadoPago"
-                    className="h-32 mb-3"
-                    style={{ objectFit: "contain" }}
-                  />
-                  <button
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-xl transition-colors"
-                    onClick={() => window.open("https://www.mercadopago.com.ar/", "_blank")}
-                  >
-                    Ir a MercadoPago
-                  </button>
-                </div>
-              )}
+              <p className="font-semibold text-orange-700">
+                <span className="font-bold">Mesa:</span> {tableNumber}
+              </p>
+              <p className="font-semibold text-orange-700">
+                <span className="font-bold">Cliente:</span> {userName}
+              </p>
             </div>
+            {/* Lista de productos al final */}
+            <div className="w-full mt-6 border border-orange-300 rounded-xl bg-white p-4">
+              <h4 className="text-lg font-bold text-orange-700 mb-2 text-center">Productos pedidos</h4>
+              <table className="w-full text-left mb-4">
+                <thead>
+                  <tr className="border-b border-orange-500">
+                    <th className="py-2 font-medium text-orange-700">Producto</th>
+                    <th className="py-2 font-medium text-orange-700 text-center">Cant.</th>
+                    <th className="py-2 font-medium text-orange-700 text-end">Precio</th>
+                    <th className="py-2 font-medium text-orange-700 text-end">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((item) => (
+                    <tr key={item.id} className="border-b border-orange-200 last:border-b-0">
+                      <td className="py-2 text-orange-700">{item.name}</td>
+                      <td className="py-2 text-center text-orange-700">{item.quantity}</td>
+                      <td className="py-2 text-end text-orange-700">${item.price.toFixed(2)}</td>
+                      <td className="py-2 font-semibold text-end text-orange-700">${(item.price * item.quantity).toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="font-bold text-lg mb-4 text-orange-700 text-end">Total: ${totalPrice.toFixed(2)}</div>
+            </div>
+            {/* MercadoPago sigue igual */}
+            {paymentMethod === "MercadoPago" && (
+              <div className="flex flex-col items-center mt-4">
+                <img
+                  src="/mercadopago-logo.png"
+                  alt="MercadoPago"
+                  className="h-32 mb-3"
+                  style={{ objectFit: "contain" }}
+                />
+                <button
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-xl transition-colors"
+                  onClick={() => {
+                    enviarPedidoFinal("MercadoPago");
+                    window.open("https://www.mercadopago.com.ar/", "_blank");
+                  }}
+                >
+                  Ir a MercadoPago
+                </button>
+              </div>
+            )}
           </div>
         )}
         {step === "final" && (
           <div className="border-t border-orange-500 p-4 space-y-4 bg-orange-100 rounded-b-2xl">
-            <button
-              onClick={onClose}
-              className="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors w-full mt-4"
-            >
-              Cerrar
-            </button>
+            {/* Si es MercadoPago, solo muestra el botón Volver */}
+            {paymentMethod === "MercadoPago" && !showFinalModal && (
+              <button
+                onClick={() => setStep("payment")}
+                className="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 rounded-xl transition-colors"
+              >
+                Volver
+              </button>
+            )}
+            {/* Si es Efectivo o Tarjeta, muestra los tres botones */}
+            {(paymentMethod === "Efectivo" || paymentMethod === "Tarjeta") && !showFinalModal && (
+              <div className="flex flex-col gap-4 w-full">
+                <button
+                  className="flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-semibold py-3 rounded-xl transition-colors text-lg"
+                  onClick={() => {
+                    enviarPedidoFinal("Llamar al mozo");
+                  }}
+                >
+                  <PhoneCall className="w-5 h-5" />
+                  Llamar al mozo
+                </button>
+                <button
+                  className="flex items-center justify-center gap-2 border-2 border-orange-500 text-orange-700 bg-white hover:bg-orange-50 font-semibold py-3 rounded-xl transition-colors text-lg"
+                  onClick={() => {
+                    enviarPedidoFinal("Acercarse al mostrador");
+                  }}
+                >
+                  <ArrowRight className="w-5 h-5" />
+                  Acercarse al mostrador
+                </button>
+                <button
+                  onClick={() => setStep("payment")}
+                  className="w-full bg-orange-200 hover:bg-orange-300 text-orange-700 font-semibold py-3 rounded-xl transition-colors"
+                >
+                  Volver
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -266,6 +407,29 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
           </div>
         )}
       </div>
+
+      {/* Modal de agradecimiento */}
+      {showFinalModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-8 max-w-sm w-full flex flex-col items-center">
+            <h2 className="text-2xl font-bold text-orange-700 mb-4">¡Gracias por tu pedido!</h2>
+            <p className="text-orange-700 text-center mb-6">{finalMessage}</p>
+            <button
+              onClick={() => {
+                setShowFinalModal(false);
+                if (typeof onRemoveItem === "function") {
+                  // Limpia todos los items del carrito
+                  items.forEach(item => onRemoveItem(item.id));
+                }
+                onClose();
+              }}
+              className="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors w-full"
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
