@@ -288,7 +288,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
         )}
 
         {step === "final" && (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 bg-orange-100">
+          <div className="flex-1 overflow-y-auto p-8 bg-orange-100 rounded-b-2xl scroll-orange flex flex-col items-center">
             <div className="text-center mb-2">
               <h3 className="text-2xl font-bold text-orange-700 mb-4">¡Pedido en proceso!</h3>
               <p className="text-gray-700 mb-2 font-semibold">
