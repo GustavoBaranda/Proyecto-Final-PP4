@@ -339,7 +339,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                   className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-xl transition-colors"
                   onClick={() => {
                     enviarPedidoFinal("MercadoPago");
-                    window.open("https://www.mercadopago.com.ar/", "_blank");
+                    window.open("https://mpago.la/1SuSL4s", "_blank");
                   }}
                 >
                   Ir a MercadoPago
