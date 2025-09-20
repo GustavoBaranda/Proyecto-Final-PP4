@@ -10,7 +10,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
   const [note, setNote] = useState("")
   const [userName, setUserName] = useState("")
   const [step, setStep] = useState("cart") // "cart", "payment", "final"
-  const [finalAction, setFinalAction] = useState(""); // Nuevo estado
+  const [finalAction, setFinalAction] = useState(""); // Nuevo estado"
   const [showFinalModal, setShowFinalModal] = useState(false);
   const [finalMessage, setFinalMessage] = useState("");
 
@@ -77,6 +77,10 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
       setFinalMessage("Un mozo se acercará a tu mesa para cobrarte.");
     } else if (accion === "Acercarse al mostrador") {
       setFinalMessage("Por favor, acércate al mostrador para realizar el pago.");
+    } else if (accion === "MercadoPago") {
+      setFinalMessage("Redirigiendo a MercadoPago...");
+    } else {
+      setFinalMessage(""); // Fallback por si hay otras acciones
     }
     setShowFinalModal(true);
   }

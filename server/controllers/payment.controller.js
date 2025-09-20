@@ -5,6 +5,9 @@ const client = new MercadoPagoConfig({
   accessToken: MERCADOPAGO_ACCESS_TOKEN,
 });
 
+// Agrega esta variable para la URL del frontend
+const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
+
 export const createOrder = async (req, res) => {
   try {
     console.log("createOrder request body:", JSON.stringify(req.body));
@@ -34,7 +37,7 @@ export const createOrder = async (req, res) => {
         console.warn("MERCADOPAGO_NOTIFY_URL inválida:", MERCADOPAGO_NOTIFY_URL, err);
       }
     }
-    baseUrl = baseUrl || 'https://28b7056051fa.ngrok-free.app';
+    baseUrl = baseUrl || 'https://proyecto-final-pp-4.vercel.app';
 
     const result = await preference.create({
       body: {
@@ -91,18 +94,18 @@ export const receiveWebhook = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
+
 export const success = (req, res) => {
-  // Redirige al frontend con parámetros (ej. payment_id de query)
   const paymentId = req.query.payment_id || req.query.collection_id;
-  res.redirect(`http://localhost:5173/success?status=approved&payment_id=${paymentId}`);
+  res.redirect(`${FRONTEND_URL}/success?status=approved&payment_id=${paymentId}`);
 };
 
 export const failure = (req, res) => {
-  res.redirect(`http://localhost:5173/failure?status=rejected`);
+  res.redirect(`${FRONTEND_URL}/failure?status=rejected`);
 };
 
 export const pending = (req, res) => {
-  res.redirect(`http://localhost:5173/pending?status=pending`);
+  res.redirect(`${FRONTEND_URL}/pending?status=pending`);
 };
 
 export const webhook = (req, res) => res.json({ message: "Webhook" });

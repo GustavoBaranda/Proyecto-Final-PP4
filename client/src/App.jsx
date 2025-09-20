@@ -86,8 +86,25 @@ function App() {
           path="/admin"
           element={isAuthenticated ? <AdminDashboard onLogout={handleLogout} /> : <Navigate to="/login" replace />}
         />
+        <Route path="/success" element={<SuccessPage />} />
       </Routes>
     </Router>
+  )
+}
+
+// Componente de ejemplo para la página de éxito
+function SuccessPage() {
+  const queryParams = new URLSearchParams(window.location.search)
+  const status = queryParams.get("status")
+  const paymentId = queryParams.get("payment_id")
+
+  return (
+    <div>
+      <h1>¡Pago exitoso!</h1>
+      <p>Estado: {status}</p>
+      <p>ID de pago: {paymentId}</p>
+      {/* Agrega más lógica aquí, como mostrar detalles del pedido o redirigir al menú */}
+    </div>
   )
 }
 
