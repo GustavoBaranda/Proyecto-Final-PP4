@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "server/index.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "server/index.js"
+    }
+  ],
+  "env": {
+    "NODE_ENV": "production",
+    "MERCADOPAGO_ACCESS_TOKEN": "@mercadopago_access_token",
+    "MERCADOPAGO_NOTIFY_URL": "@mercadopago_notify_url",
+    "FRONTEND_URL": "https://proyecto-final-pp-4.vercel.app"
+  }
+}
