@@ -3,16 +3,16 @@ import { useState, useEffect } from "react"
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, tableNumber, totalPrice, onFinishOrder }) {
+export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, tableNumber, totalPrice }) {
   const [showPayment, setShowPayment] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState("")
   const [email, setEmail] = useState("")
   const [note, setNote] = useState("")
   const [userName, setUserName] = useState("")
-  const [step, setStep] = useState("cart") // "cart", "payment", "final"
-  const [finalAction, setFinalAction] = useState(""); // Nuevo estado"
+  const [step, setStep] = useState("cart") 
   const [showFinalModal, setShowFinalModal] = useState(false);
   const [finalMessage, setFinalMessage] = useState("");
+  const [mpRedirectUrl, setMpRedirectUrl] = useState(null); // URL recibida del backend para MercadoPago
 
   const handleOrder = () => {
     if (items.length === 0) {
@@ -21,33 +21,6 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
     }
     setShowPayment(true)
     setStep("payment")
-  }
-
-  const handlePayment = () => {
-    const now = new Date();
-    const pedido = {
-      mesa: tableNumber,
-      usuario: userName,
-      fecha: now.toLocaleDateString(),
-      hora: now.toLocaleTimeString(),
-      items: items,
-      total: totalPrice,
-      metodoPago: paymentMethod,
-      email: email,
-      nota: note,
-      estadoPago:
-        paymentMethod === "MercadoPago"
-          ? "pagado"
-          : (paymentMethod === "Efectivo" || paymentMethod === "Tarjeta")
-          ? "pendiente"
-          : undefined
-    }
-    console.log("Pedido enviado:", JSON.stringify(pedido, null, 2));
-    // Si tienes una función para finalizar el pedido, llámala aquí
-    if (typeof onFinishOrder === "function") {
-      onFinishOrder();
-    }
-    setStep("final");
   }
 
   function enviarPedidoFinal(accion) {
@@ -114,15 +87,16 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
 
       // Si no hay cuerpo: intentar usar redirect o Location header
       if (!text) {
+        // en vez de abrir nueva ventana, guardamos la URL para que AnimatedLoader redirija en la misma pestaña
         if (res.redirected && res.url) {
-          console.warn("Respuesta vacía pero hubo redirect. Abriendo res.url");
-          window.open(res.url, "_blank");
+          console.warn("Respuesta vacía pero hubo redirect. Guardando res.url para redirigir en la misma pestaña");
+          setMpRedirectUrl(res.url);
           return;
         }
         const location = res.headers.get("location");
         if (location) {
-          console.warn("Respuesta vacía pero existe Location header. Abriendo Location");
-          window.open(location, "_blank");
+          console.warn("Respuesta vacía pero existe Location header. Guardando Location para redirigir en la misma pestaña");
+          setMpRedirectUrl(location);
           return;
         }
         if (res.status === 204) {
@@ -135,9 +109,9 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
         return;
       }
 
-      // Si viene HTML y la petición fue redirigida, abrir res.url
+      // Si viene HTML y la petición fue redirigida, usamos la URL recibida (no abrir nueva ventana)
       if (contentType.includes("text/html") && res.redirected && res.url) {
-        window.open(res.url, "_blank");
+        setMpRedirectUrl(res.url);
         return;
       }
 
@@ -164,7 +138,8 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
 
       const init = data.init_point || data.body?.init_point || data.sandbox_init_point || data.redirect_url;
       if (init) {
-        window.open(init, "_blank");
+        // guardamos la URL para que AnimatedLoader la use y redirija en la misma pestaña al llegar a 95%
+        setMpRedirectUrl(init);
       } else {
         console.error("Respuesta inesperada MercadoPago:", data);
         alert("No se pudo generar el pago. Revisa la consola.");
@@ -427,7 +402,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                 <img
                   src="/mercadopago-logo.png"
                   alt="MercadoPago"
-                  className="h-32 mb-3"
+                  className="h-48 mb-3"
                   style={{ objectFit: "contain" }}
                 />
                 <button
@@ -503,28 +478,106 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
         )}
       </div>
 
-      {/* Modal de agradecimiento */}
+      {/* Modal de agradecimiento / info final */}
       {showFinalModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-8 max-w-sm w-full flex flex-col items-center">
-            <h2 className="text-2xl font-bold text-orange-700 mb-4">¡Gracias por tu pedido!</h2>
-            <p className="text-orange-700 text-center mb-6">{finalMessage}</p>
-            <button
-              onClick={() => {
-                setShowFinalModal(false);
-                if (typeof onRemoveItem === "function") {
-                  // Limpia todos los items del carrito
-                  items.forEach(item => onRemoveItem(item.id));
-                }
-                onClose();
-              }}
-              className="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors w-full"
-            >
-              Cerrar
-            </button>
-          </div>
-        </div>
+        <>
+          {paymentMethod === "MercadoPago" ? (
+            <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl p-8 max-w-sm w-full flex flex-col items-center mx-2{}">
+                <h2 className="text-2xl font-bold text-orange-700 mb-2">Finalizando compra</h2>
+                <img
+                  src="/mercadopago-logo.png"
+                  alt="MercadoPago"
+                  className="h-48 mb-3"
+                  style={{ objectFit: "contain" }}
+                />
+
+                <AnimatedLoader
+                  baseText="Redirigiendo a MercadoPago"
+                  className="py-2 text-white bg-blue-600 inline-block px-4 rounded-xl font-medium"
+                  redirectUrl={mpRedirectUrl}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl p-8 max-w-sm w-full flex flex-col items-center">
+                <h2 className="text-2xl font-bold text-orange-700 mb-4">¡Gracias por tu pedido!</h2>
+                <p className="text-orange-700 text-center mb-6">{finalMessage}</p>
+                <button
+                  onClick={() => {
+                    setShowFinalModal(false);
+                    if (typeof onRemoveItem === "function") {
+                      // Limpia todos los items del carrito
+                      items.forEach(item => onRemoveItem(item.id));
+                    }
+                    onClose();
+                  }}
+                  className="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors w-full"
+                >
+                  Cerrar
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   )
 }
+
+// Componente con barra de progreso y texto animado
+function AnimatedLoader({ baseText = "Redirigiendo a MercadoPago", className = "", redirectUrl = null }) {
+   const [dots, setDots] = useState(0);
+   const [progress, setProgress] = useState(6);
+
+   useEffect(() => {
+     const dotsT = setInterval(() => setDots(d => (d + 1) % 3), 450);
+
+     // Simula avance de carga hasta ~95% y se estabiliza (parece "procesando")
+     const progT = setInterval(() => {
+       setProgress(p => {
+         if (p >= 95) return p; // se detiene cerca del final
+         const inc = 4 + Math.random() * 6; // incremento variable
+         return Math.min(95, Math.round((p + inc) * 10) / 10);
+       });
+     }, 400);
+
+     return () => {
+       clearInterval(dotsT);
+       clearInterval(progT);
+     };
+   }, []);
+
+  // cuando el progreso alcanza >=95 y tenemos redirectUrl, redirigimos en la misma pestaña
+  useEffect(() => {
+    if (progress >= 95 && redirectUrl) {
+      // pequeña espera para que el usuario vea 95% (opcional)
+      setTimeout(() => {
+        window.location.href = redirectUrl;
+      }, 250);
+    }
+  }, [progress, redirectUrl]);
+ 
+   return (
+     <div className="w-full flex flex-col items-center gap-3">
+       {/* Texto con el mismo ancho que la barra */}
+       <div className="w-full mb-2">
+         <div className={`w-full text-center ${className} block`} style={{ display: "block" }}>
+           {baseText + ".".repeat(dots + 1)}
+         </div>
+       </div>
+ 
+       <div className="w-full bg-orange-200 rounded-full h-3 overflow-hidden">
+         <div
+           className="bg-orange-600 h-3 rounded-full transition-[width] duration-300"
+           style={{ width: `${progress}%` }}
+         />
+       </div>
+ 
+       <div className="w-full text-right text-sm text-orange-700 font-medium mt-1 select-none">
+         {Math.floor(progress)}%
+       </div>
+     </div>
+   );
+ }

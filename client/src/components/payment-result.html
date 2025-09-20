@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado del Pago</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        success: '#10b981',
+                        'success-light': '#d1fae5',
+                        'success-dark': '#047857',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <!-- Success Icon and Header -->
+        <div class="text-center mb-8">
+            <div class="mx-auto w-16 h-16 bg-success-light rounded-full flex items-center justify-center mb-4">
+                <svg class="w-8 h-8 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">Pago Exitoso</h1>
+            <p class="text-success font-semibold">Pago aprobado. ¡Gracias!</p>
+        </div>
+
+        <!-- Payment Details Card -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden mb-6">
+            <div class="bg-gradient-to-r from-success to-success-dark px-6 py-4">
+                <h2 class="text-lg font-semibold text-white">Detalles del Pago</h2>
+            </div>
+            
+            <div class="p-6 space-y-4">
+                <!-- Status -->
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm font-medium text-gray-600">Estado:</span>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-success-light text-success-dark">
+                        <span class="w-2 h-2 bg-success rounded-full mr-2"></span>
+                        Aprobado
+                    </span>
+                </div>
+
+                <!-- Payment ID -->
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm font-medium text-gray-600">Payment ID:</span>
+                    <span class="text-sm font-mono text-gray-900 bg-gray-50 px-2 py-1 rounded">126932954066</span>
+                </div>
+
+                <!-- Collection ID -->
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm font-medium text-gray-600">Collection ID:</span>
+                    <span class="text-sm font-mono text-gray-900 bg-gray-50 px-2 py-1 rounded">126932954066</span>
+                </div>
+
+                <!-- Collection Status -->
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm font-medium text-gray-600">Estado de colección:</span>
+                    <span class="text-sm text-gray-900">Aprobado</span>
+                </div>
+
+                <!-- Payment Type -->
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm font-medium text-gray-600">Tipo de pago:</span>
+                    <div class="flex items-center">
+                        <svg class="w-4 h-4 text-gray-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                        </svg>
+                        <span class="text-sm text-gray-900">Tarjeta de crédito</span>
+                    </div>
+                </div>
+
+                <!-- Order/Merchant ID -->
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm font-medium text-gray-600">Order / Merchant ID:</span>
+                    <span class="text-sm font-mono text-gray-900 bg-gray-50 px-2 py-1 rounded">34152252888</span>
+                </div>
+
+                <!-- External Reference -->
+                <div class="flex justify-between items-center py-2">
+                    <span class="text-sm font-medium text-gray-600">Referencia externa:</span>
+                    <span class="text-sm text-gray-500 italic">No disponible</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3">
+            <button class="flex-1 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                <span class="flex items-center justify-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Volver al menú
+                </span>
+            </button>
+            
+            <button class="flex-1 bg-white hover:bg-gray-50 text-gray-700 font-semibold py-3 px-6 rounded-xl border-2 border-gray-200 hover:border-gray-300 transition-all duration-200 shadow-md hover:shadow-lg">
+                <span class="flex items-center justify-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Actualizar estado
+                </span>
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8">
+            <p class="text-xs text-gray-500">
+                Transacción procesada de forma segura
+            </p>
+        </div>
+    </div>
+</body>
+</html>
