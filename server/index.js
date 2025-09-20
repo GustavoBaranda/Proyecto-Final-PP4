@@ -6,8 +6,19 @@ import { PORT }  from './routes/config.js';
 
 const app = express();
 
+// permite solo tu frontend en producción o localhost en desarrollo
+const allowedOrigin = process.env.NODE_ENV === 'production'
+  ? 'https://proyecto-final-pp-4.vercel.app'
+  : 'http://localhost:5173'; 
+
+app.use(cors({
+  origin: allowedOrigin,
+  methods: ['GET','POST','OPTIONS','PUT','DELETE'],
+  allowedHeaders: ['Content-Type','Authorization'],
+  credentials: true // si necesitas enviar cookies
+}));
+
 // Middlewares
-app.use(cors()); // permitir peticiones desde el cliente (ajusta origen si quieres restringir)
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));

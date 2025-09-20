@@ -6,6 +6,16 @@ const client = new MercadoPagoConfig({
 });
 
 export const createOrder = async (req, res) => {
+  const origin = process.env.NODE_ENV === 'production'
+    ? 'https://proyecto-final-pp-4.vercel.app'
+    : 'http://localhost:5173';
+
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+
+  if (req.method === 'OPTIONS') return res.status(204).end();
+
   try {
     console.log("createOrder request body:", JSON.stringify(req.body));
     const { items: rawItems, payer: rawPayer } = req.body || {};
