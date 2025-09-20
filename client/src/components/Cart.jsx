@@ -100,12 +100,6 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
         })
       });
 
-      // Debug extenso
-      console.log("MP create-order status:", res.status);
-      console.log("MP create-order content-type:", res.headers.get("content-type"));
-      console.log("MP create-order redirected:", res.redirected, "res.url:", res.url);
-      console.log("MP create-order location header:", res.headers.get("location"));
-
       // Error del backend
       if (!res.ok) {
         const text = await res.text();

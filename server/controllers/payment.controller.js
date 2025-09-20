@@ -1,12 +1,9 @@
 import { MercadoPagoConfig, Preference, Payment } from "mercadopago";
-import { PORT, MERCADOPAGO_ACCESS_TOKEN, MERCADOPAGO_BASE_URL, MERCADOPAGO_NOTIFY_URL } from '../routes/config.js';
+import { PORT, MERCADOPAGO_ACCESS_TOKEN, MERCADOPAGO_BASE_URL, MERCADOPAGO_NOTIFY_URL, FRONTEND_URL } from '../routes/config.js';
 
 const client = new MercadoPagoConfig({
   accessToken: MERCADOPAGO_ACCESS_TOKEN,
 });
-
-// Agrega esta variable para la URL del frontend
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
 
 export const createOrder = async (req, res) => {
   try {
