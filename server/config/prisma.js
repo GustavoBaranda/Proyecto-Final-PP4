@@ -1,12 +1,16 @@
+import { DATABASE_URL } from '../routes/config.js';
 import { PrismaClient } from '@prisma/client';
 
-// Instancia de PrismaClient con opciones de logging
+const databaseUrl = DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error(
+    'Falta la variable de entorno DATABASE_URL. Crea server/.env con DATABASE_URL, por ejemplo: DATABASE_URL="file:./dev.db" (SQLite) o postgres://user:pass@host:port/dbname'
+  );
+}
+
 const prisma = new PrismaClient({
-  log: ['query', 'info', 'warn', 'error'],
   datasources: {
-    db: {
-      url: process.env.DATABASE_URL
-    },
+    db: { url: databaseUrl },
   },
 });
 

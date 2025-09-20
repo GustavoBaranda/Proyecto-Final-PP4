@@ -26,6 +26,7 @@ build/
 
 # Optional: ignore backend dependencies
 /server/node_modules/
+server/.env
 
 # Optional: ignore frontend dependencies
 /client/node_modules/

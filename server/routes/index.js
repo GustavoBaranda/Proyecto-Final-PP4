@@ -1,5 +1,6 @@
 import express from 'express';
 import userRoutes from './user.routes.js';
+import paymentRoutes from './payment.routes.js';
 // import productRoutes from './product.routes.js';
 // import authRoutes from './auth.routes.js';
 
@@ -16,6 +17,7 @@ router.get('/status', (req, res) => {
 
 // Configurar rutas específicas
 router.use('/users', userRoutes);
+router.use('/payments', paymentRoutes);
 // router.use('/products', productRoutes);
 // router.use('/auth', authRoutes);
 

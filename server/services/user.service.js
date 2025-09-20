@@ -1,5 +1,5 @@
 import prisma from '../config/prisma.js';
-import { hashPassword } from '../utils/auth.js';
+import hashPassword from '../utils/auth.js';
 import { ConflictError, NotFoundError, InternalServerError } from '../utils/errors.js';
 
 // Servicio para usuarios

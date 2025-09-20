@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "@zxing/library": "^0.21.3",
-    "react-router-dom": "^7.9.1"
-  }
-}

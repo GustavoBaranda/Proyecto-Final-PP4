@@ -81,6 +81,102 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
     setShowFinalModal(true);
   }
 
+  const handleMercadoPago = async () => {
+    try {
+      const res = await fetch("http://localhost:3000/api/payments/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map(item => ({
+            title: item.name,
+            quantity: item.quantity,
+            unit_price: item.price
+          })),
+          payer: { email }
+        })
+      });
+
+      // Debug extenso
+      console.log("MP create-order status:", res.status);
+      console.log("MP create-order content-type:", res.headers.get("content-type"));
+      console.log("MP create-order redirected:", res.redirected, "res.url:", res.url);
+      console.log("MP create-order location header:", res.headers.get("location"));
+
+      // Error del backend
+      if (!res.ok) {
+        const text = await res.text();
+        console.error("Error del backend:", res.status, text);
+        alert("Error del servidor: " + (text || res.status));
+        return;
+      }
+
+      const contentType = (res.headers.get("content-type") || "").toLowerCase();
+      const text = await res.text();
+      console.log("MP response text length:", text?.length ?? 0);
+
+      // Si no hay cuerpo: intentar usar redirect o Location header
+      if (!text) {
+        if (res.redirected && res.url) {
+          console.warn("Respuesta vacía pero hubo redirect. Abriendo res.url");
+          window.open(res.url, "_blank");
+          return;
+        }
+        const location = res.headers.get("location");
+        if (location) {
+          console.warn("Respuesta vacía pero existe Location header. Abriendo Location");
+          window.open(location, "_blank");
+          return;
+        }
+        if (res.status === 204) {
+          console.error("Endpoint devolvió 204 No Content");
+          alert("El servidor de pagos respondió sin contenido (204). Revisa el backend.");
+        } else {
+          console.error("Respuesta vacía del endpoint de pago");
+          alert("No se recibió respuesta del servidor de pagos. Revisa la consola y el backend.");
+        }
+        return;
+      }
+
+      // Si viene HTML y la petición fue redirigida, abrir res.url
+      if (contentType.includes("text/html") && res.redirected && res.url) {
+        window.open(res.url, "_blank");
+        return;
+      }
+
+      // Intentar parsear JSON si corresponde
+      let data;
+      if (contentType.includes("application/json")) {
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          console.error("No se pudo parsear JSON de la respuesta:", parseErr, "texto:", text);
+          alert("Respuesta inesperada del servidor de pagos. Revisa la consola.");
+          return;
+        }
+      } else {
+        // No JSON: intentar parsear igual por si viene como texto JSON
+        try {
+          data = JSON.parse(text);
+        } catch {
+          console.warn("Contenido no JSON recibido:", contentType, text);
+          alert("Respuesta inesperada del servidor de pagos. Revisa la consola.");
+          return;
+        }
+      }
+
+      const init = data.init_point || data.body?.init_point || data.sandbox_init_point || data.redirect_url;
+      if (init) {
+        window.open(init, "_blank");
+      } else {
+        console.error("Respuesta inesperada MercadoPago:", data);
+        alert("No se pudo generar el pago. Revisa la consola.");
+      }
+    } catch (error) {
+      console.error("Error de conexión:", error);
+      alert("Error de conexión con Mercado Pago. Revisa la consola para más detalles.");
+    }
+  };
+
   // Reinicia el paso al abrir/cerrar el modal, excepto si está en "final"
   useEffect(() => {
     if (!isOpen && step !== "final") {
@@ -315,6 +411,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                 </thead>
                 <tbody>
                   {items.map((item) => (
+
                     <tr key={item.id} className="border-b border-orange-200 last:border-b-0">
                       <td className="py-2 text-orange-700">{item.name}</td>
                       <td className="py-2 text-center text-orange-700">{item.quantity}</td>
@@ -337,9 +434,9 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                 />
                 <button
                   className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-xl transition-colors"
-                  onClick={() => {
+                  onClick={async () => {
                     enviarPedidoFinal("MercadoPago");
-                    window.open("https://mpago.la/1SuSL4s", "_blank");
+                    handleMercadoPago();
                   }}
                 >
                   Ir a MercadoPago
