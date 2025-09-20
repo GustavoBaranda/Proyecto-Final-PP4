@@ -6,26 +6,14 @@ const client = new MercadoPagoConfig({
 });
 
 export const createOrder = async (req, res) => {
-  const origin = process.env.NODE_ENV === 'production'
-    ? 'https://proyecto-final-pp-4.vercel.app'
-    : 'http://localhost:5173';
-
-  res.setHeader('Access-Control-Allow-Origin', origin);
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-
-  if (req.method === 'OPTIONS') return res.status(204).end();
-
   try {
     console.log("createOrder request body:", JSON.stringify(req.body));
     const { items: rawItems, payer: rawPayer } = req.body || {};
 
-    // Validación básica
     if (!rawItems || !Array.isArray(rawItems) || rawItems.length === 0) {
       return res.status(400).json({ error: "No se recibieron items en el pedido" });
     }
 
-    // Normaliza los items al formato que espera MercadoPago
     const items = rawItems.map((it) => {
       const title = it.title || it.name || "Producto";
       const quantity = Number(it.quantity ?? 1);
@@ -35,7 +23,6 @@ export const createOrder = async (req, res) => {
 
     const preference = new Preference(client);
 
-    // Determinar baseUrl desde config (seguro)
     let baseUrl = MERCADOPAGO_BASE_URL;
     if (!baseUrl && MERCADOPAGO_NOTIFY_URL) {
       try {
@@ -51,35 +38,24 @@ export const createOrder = async (req, res) => {
         items,
         payer: rawPayer ? { email: rawPayer.email } : undefined,
         back_urls: {
-          success: `${FRONTEND_URL}/success?status=approved&payment_id=${req.query.payment_id || req.query.collection_id}`, 
-          failure: `${FRONTEND_URL}/failure?status=rejected`,
-          pending: `${FRONTEND_URL}/pending?status=pending`,
+          success: `${FRONTEND_URL}/success`,
+          failure: `${FRONTEND_URL}/failure`,
+          pending: `${FRONTEND_URL}/pending`,
         },
-        notification_url: MERCADOPAGO_NOTIFY_URL || `${baseUrl}/payments/webhook`, // Webhook sigue al backend
+        notification_url: MERCADOPAGO_NOTIFY_URL || `${baseUrl}/payments/webhook`,
         auto_return: "approved"
       },
     });
 
-    console.log(result);
-
-    // Asegurarse de enviar JSON y confirmar tamaño para depuración
     const bodyToSend = result?.body ?? result;
-    try {
-      const bodyStr = JSON.stringify(bodyToSend);
-      console.log("Enviando respuesta createOrder, bytes:", bodyStr.length);
-      res.status(200).json(bodyToSend);
-    } catch (err) {
-      console.error("Error serializando bodyToSend:", err);
-      // fallback: enviar mensaje mínimo
-      res.status(200).json({ init_point: bodyToSend.init_point ?? null });
-    }
+    res.status(200).json(bodyToSend);
+
   } catch (error) {
     console.error("Error en createOrder - full error:", error);
-    console.error("Error.response?.data:", error?.response?.data);
-    const errBody = error?.response?.data || { message: error?.message || "Error interno" };
-    res.status(500).json({ error: errBody });
+    res.status(500).json({ error: error?.response?.data || error.message });
   }
 };
+
 
 export const receiveWebhook = async (req, res) => {
   try {

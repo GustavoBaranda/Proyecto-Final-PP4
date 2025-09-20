@@ -13,9 +13,9 @@ const allowedOrigin = process.env.NODE_ENV === 'production'
 
 app.use(cors({
   origin: allowedOrigin,
-  methods: ['GET','POST','OPTIONS','PUT','DELETE'],
+  methods: ['GET','POST','PUT','DELETE','OPTIONS'],
   allowedHeaders: ['Content-Type','Authorization'],
-  credentials: true // si necesitas enviar cookies
+  credentials: true // mantenelo solo si vas a usar cookies / auth
 }));
 
 // Middlewares
@@ -24,7 +24,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
 
 // Monta todas las rutas definidas en server/routes/index.js
-app.use('/api', routes);  // Cambia de '/' a '/api'
+app.use('/api', routes);
 
 // Ruta raíz informativa
 app.get('/', (req, res) => res.send('Proyecto final PP4 - API'));
@@ -35,7 +35,3 @@ app.listen(PORT, () => {
 });
 
 export default app;
-/* 
-if (process.env.NODE_ENV === 'production') {
-
-} */
