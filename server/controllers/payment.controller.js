@@ -41,11 +41,11 @@ export const createOrder = async (req, res) => {
         items,
         payer: rawPayer ? { email: rawPayer.email } : undefined,
         back_urls: {
-          success: `${baseUrl}/payments/success`,
-          failure: `${baseUrl}/payments/failure`,
-          pending: `${baseUrl}/payments/pending`,
+          success: `${FRONTEND_URL}/success?status=approved&payment_id=${req.query.payment_id || req.query.collection_id}`, // Redirige directamente al frontend
+          failure: `${FRONTEND_URL}/failure?status=rejected`,
+          pending: `${FRONTEND_URL}/pending?status=pending`,
         },
-        notification_url: MERCADOPAGO_NOTIFY_URL || `${baseUrl}/payments/webhook`,
+        notification_url: MERCADOPAGO_NOTIFY_URL || `${baseUrl}/payments/webhook`, // Webhook sigue al backend
         auto_return: "approved"
       },
     });
