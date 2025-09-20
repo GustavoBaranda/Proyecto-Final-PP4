@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { HashRouter as Router, Routes, Route, Navigate, Link, useLocation } from "react-router-dom"
+import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } from "react-router-dom"
 import { QRScanner } from "./components/QRScanner"
 import { RestaurantApp } from "./components/RestaurantApp"
 import { Login } from "./components/Login"

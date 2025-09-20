@@ -1,10 +1,14 @@
 import { X, Minus, Plus, ShoppingBag, MessageSquare, User, ArrowRight, PhoneCall } from "lucide-react"
 import { useState, useEffect } from "react"
 
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const PRODUCCION = "https://proyecto-final-pp-4-back.vercel.app";
+const DESARROLLO_DEFAULT = "http://localhost:3000"; 
+const apiBase = process.env.NODE_ENV === "production" ? PRODUCCION : DESARROLLO_DEFAULT;
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, tableNumber, totalPrice }) {
-  const [showPayment, setShowPayment] = useState(false)
+  const [showPayment, setShowPayment] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("")
   const [email, setEmail] = useState("")
   const [note, setNote] = useState("")
@@ -12,7 +16,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
   const [step, setStep] = useState("cart") 
   const [showFinalModal, setShowFinalModal] = useState(false);
   const [finalMessage, setFinalMessage] = useState("");
-  const [mpRedirectUrl, setMpRedirectUrl] = useState(null); // URL recibida del backend para MercadoPago
+  const [mpRedirectUrl, setMpRedirectUrl] = useState(null);
 
   const handleOrder = () => {
     if (items.length === 0) {
@@ -60,7 +64,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
 
   const handleMercadoPago = async () => {
     try {
-      const res = await fetch("http://localhost:3000/api/payments/create-order", {
+      const res = await fetch(`${apiBase}/api/payments/create-order`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
