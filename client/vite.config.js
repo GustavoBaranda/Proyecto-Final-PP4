@@ -26,7 +26,14 @@ export default defineConfig({
     })
   ],
   server: {
-    port: 3000,
+    port: 5173,
     open: true,
+    proxy: {
+      '/api': {
+        target: 'https://proyecto-final-pp-4-back.vercel.app',
+        changeOrigin: true,
+        secure: true
+      }
+    }
   },
 })

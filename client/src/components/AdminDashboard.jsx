@@ -1,7 +1,8 @@
 import { useState } from "react"
-import { LogOut, ShoppingCart, BarChart3, Settings, Table, ClipboardList } from "lucide-react"
+import { LogOut, ShoppingCart, BarChart3, Settings, Table, ClipboardList, Utensils } from "lucide-react"
 import { TableManagement } from "./TableManagement"
 import { OrderManagement } from "./OrderManagement"
+import { MenuManagement } from "./MenuManagement" // <-- Importa el componente
 
 export function AdminDashboard({ onLogout }) {
   const [activeTab, setActiveTab] = useState("overview")
@@ -37,6 +38,7 @@ export function AdminDashboard({ onLogout }) {
     { id: "overview", label: "Resumen", icon: BarChart3 },
     { id: "tables", label: "Gestión de Mesas", icon: Table },
     { id: "orders", label: "Gestión de Pedidos", icon: ClipboardList },
+    { id: "menu", label: "Gestión de Menú", icon: Utensils }, // <-- Nuevo ítem
     { id: "settings", label: "Configuración", icon: Settings },
   ]
 
@@ -95,6 +97,8 @@ export function AdminDashboard({ onLogout }) {
         return <TableManagement />
       case "orders":
         return <OrderManagement />
+      case "menu":
+        return <MenuManagement /> // <-- Nuevo caso
       case "settings":
         return (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
