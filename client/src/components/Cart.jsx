@@ -66,7 +66,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
 
   const handleMercadoPago = async () => {
     try {
-      const res = await fetch(`${apiBase}/api/payments/create-order`, {
+      const res = await fetch(`${apiBase}/api/payments/create-order/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
