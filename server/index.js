@@ -3,11 +3,12 @@ import cors from "cors";
 import morgan from 'morgan';
 import routes from './routes/index.js';
 import { PORT }  from './routes/config.js';
+import { corsConfig } from './config/cors/cors.js';
 
 const app = express();
 
 // Middlewares
-app.use(cors()); // permitir peticiones desde el cliente (ajusta origen si quieres restringir)
+app.use(cors(corsConfig)); // permitir peticiones desde el cliente (ajusta origen si quieres restringir)
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));

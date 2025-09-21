@@ -1,8 +1,8 @@
 import { X, Minus, Plus, ShoppingBag, MessageSquare, User, ArrowRight, PhoneCall } from "lucide-react"
 import { useState, useEffect } from "react"
 
-// const PRODUCCION = "https://proyecto-final-pp-4-back.vercel.app";
-const PRODUCCION = "http://localhost:3000"; 
+const PRODUCCION = "https://proyecto-final-pp-4-back.vercel.app";
+// const PRODUCCION = "http://localhost:3000"; 
 const DESARROLLO_DEFAULT = "http://localhost:3000"; 
 const apiBase = process.env.NODE_ENV === "production" ? PRODUCCION : DESARROLLO_DEFAULT;
 
