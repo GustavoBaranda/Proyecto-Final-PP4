@@ -1,16 +1,5 @@
-import cors from "cors";
-import { config } from "../config/index.js";
-import { createAppError } from "../utils/createAppError.js";
+import cors from 'cors';
+import { corsConfig } from '../config/cors/cors.js';
 
-export const corsHandler = ({ acceptedOrigins = config.origins } = {}) =>
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || acceptedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(
-        createAppError(403, `CORS block for origin: ${origin}`, "cors"),
-      );
-    },
-    credentials: true,
-  });
+// Middleware de CORS que usa la configuración unificada
+export const corsHandler = cors(corsConfig);
