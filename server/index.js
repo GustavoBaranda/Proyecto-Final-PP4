@@ -1,20 +1,23 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 import express from 'express';
-import cors from "cors";
 import morgan from 'morgan';
 import routes from './routes/index.js';
-import { PORT }  from './routes/config.js';
-import { corsConfig } from './config/cors/cors.js';
+import { PORT } from './routes/config.js';
+import { corsHandler } from './middlewares/corsHandler.js';
+import { errorHandler } from './middlewares/errorHandler.js';
 
-const app = express(); 
+const app = express();
 
 // Middlewares
-app.use(cors(corsConfig)); // permitir peticiones desde el cliente (ajusta origen si quieres restringir)
+app.use(corsHandler); // Configuración unificada de CORS
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
 
 // Monta todas las rutas definidas en server/routes/index.js
-app.use('/api', routes);  // Cambia de '/' a '/api'
+app.use('/api', routes); // Cambia de '/' a '/api'
 
 // Ruta raíz informativa
 app.get('/', (req, res) => res.send('Proyecto final PP4 - API'));
@@ -23,6 +26,8 @@ app.get('/', (req, res) => res.send('Proyecto final PP4 - API'));
 app.listen(PORT, () => {
   console.log(`Server listening on http://localhost:${PORT}`);
 });
+
+app.use(errorHandler);
 
 export default app;
 /* 

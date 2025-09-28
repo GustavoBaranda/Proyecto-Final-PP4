@@ -1,6 +1,7 @@
 import express from 'express';
 import userRoutes from './user.routes.js';
 import paymentRoutes from './payment.routes.js';
+import productRoutes from './product.routes.js';
 // import productRoutes from './product.routes.js';
 // import authRoutes from './auth.routes.js';
 
@@ -11,13 +12,14 @@ router.get('/status', (req, res) => {
   res.json({
     success: true,
     message: 'API funcionando correctamente',
-    timestamp: new Date()
+    timestamp: new Date(),
   });
 });
 
 // Configurar rutas específicas
 router.use('/users', userRoutes);
 router.use('/payments', paymentRoutes);
+router.use('/products', productRoutes);
 // router.use('/products', productRoutes);
 // router.use('/auth', authRoutes);
 

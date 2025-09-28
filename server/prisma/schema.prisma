@@ -58,6 +58,7 @@ model Producto {
   nombre      String
   descripcion String
   precio      Float
+  categoria   String
   detalles    ProductoDetallePedido[]
 
   @@map("productos")
