@@ -13,9 +13,7 @@ const getAllowedOrigins = () => {
   // Agregar URLs de producción
   origins.push('https://proyecto-final-pp-4.vercel.app');
 
-
-    origins.push('http://localhost:5173');
-  
+  origins.push('http://localhost:5173');
 
   return origins;
 };
@@ -42,5 +40,15 @@ export const corsConfig = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'X-Requested-With',
+    'Accept',
+    'Origin',
+    'Access-Control-Request-Method',
+    'Access-Control-Request-Headers',
+  ],
+  optionsSuccessStatus: 200, // Para soportar navegadores legacy
+  preflightContinue: false,
 };

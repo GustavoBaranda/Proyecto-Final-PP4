@@ -10,6 +10,11 @@ import {
 
 const router = express.Router();
 
+// Handle preflight requests for all payment routes
+router.options('*', (req, res) => {
+  res.status(200).end();
+});
+
 router.post('/create-order', createOrder);
 router.post('/create-order-db', createOrderDB);
 router.get('/create-order-db', getPedidos);
