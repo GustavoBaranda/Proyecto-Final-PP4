@@ -27,13 +27,8 @@ const config = {
 // CORS configuration is now handled in config/cors/cors.js
 // This export is kept for backward compatibility but should be removed
 export const corsOptions = {
-  origin:
-    process.env.NODE_ENV === 'production'
-      ? [process.env.FRONTEND_URL, 'https://proyecto-final-pp-4.vercel.app']
-      : ['http://localhost:5173'],
-  credentials: true,
+  origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 };
-
 export default config;
