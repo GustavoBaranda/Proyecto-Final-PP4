@@ -13,10 +13,9 @@ const getAllowedOrigins = () => {
   // Agregar URLs de producción
   origins.push('https://proyecto-final-pp-4.vercel.app');
 
-  // Agregar localhost para desarrollo
-  if (process.env.NODE_ENV !== 'production') {
+
     origins.push('http://localhost:5173');
-  }
+  
 
   return origins;
 };

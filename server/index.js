@@ -7,11 +7,13 @@ import routes from './routes/index.js';
 import { PORT } from './routes/config.js';
 import { corsHandler } from './middlewares/corsHandler.js';
 import { errorHandler } from './middlewares/errorHandler.js';
+import { corsConfig } from './config/cors/cors.js';
+import { corsOptions } from './config/index.js';
 
 const app = express();
 
 // Middlewares
-app.use(corsHandler); // Configuración unificada de CORS
+app.use(corsOptions); // Configuración unificada de CORS
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
