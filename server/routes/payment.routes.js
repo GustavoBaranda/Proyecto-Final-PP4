@@ -1,15 +1,24 @@
 import express from 'express';
-import { createOrder, receiveWebhook, success } from '../controllers/payment.controller.js';
+import {
+  actualizarEstado,
+  createOrder,
+  createOrderDB,
+  getPedidos,
+  receiveWebhook,
+  success,
+} from '../controllers/payment.controller.js';
 
 const router = express.Router();
 
 router.post('/create-order', createOrder);
-
+router.post('/create-order-db', createOrderDB);
+router.get('/create-order-db', getPedidos);
+router.patch('/create-order-db/:id', actualizarEstado);
 router.get('/success', success);
 
-router.get('/failure', (req, res) => res.json({ message: "Failure" }));
+router.get('/failure', (req, res) => res.json({ message: 'Failure' }));
 
-router.get('/pending', (req, res) => res.json({ message: "Pending" }));
+router.get('/pending', (req, res) => res.json({ message: 'Pending' }));
 
 router.post('/webhook', receiveWebhook);
 
