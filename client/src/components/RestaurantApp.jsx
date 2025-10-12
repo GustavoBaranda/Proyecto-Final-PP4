@@ -71,6 +71,72 @@ const menuItems = [
     image: "/cerveza-sin-alcohol.jpg",
     category: "cervezas",
   },
+  // Gaseosas
+  {
+    id: "9",
+    name: "Coca Cola",
+    description: "Lata de Coca-Cola de 300ml",
+    price: 3.99,
+    image: "/gaseosa-coca.jpg",
+    category: "gaseosas",
+  },
+  {
+    id: "10",
+    name: "Sprite",
+    description: "Lata de Sprite de 300ml",
+    price: 3.99,
+    image: "/gaseosa-sprite.jpg",
+    category: "gaseosas",
+  },
+  {
+    id: "11",
+    name: "Coca Cola Light",
+    description: "Lata de Coca-Cola light de 300ml",
+    price: 3.99,
+    image: "/gaseosa-coca-light.jpg",
+    category: "gaseosas",
+  },
+  {
+    id: "12",
+    name: "Sprite Zero",
+    description: "Lata de Sprite Zero de 300ml",
+    price: 3.99,
+    image: "/gaseosa-sprite-light.jpg",
+    category: "gaseosas",
+  },
+  {
+    id: "13",
+    name: "Fanta",
+    description: "Lata de Fanta de 300ml",
+    price: 3.99,
+    image: "/gaseosa-fanta.jpg",
+    category: "gaseosas",
+  },
+  {
+    id: "14",
+    name: "Tónica",
+    description: "Lata de Tónica de 300ml",
+    price: 3.99,
+    image: "/gaseosa-tonica.jpg",
+    category: "gaseosas",
+  },
+  // Acompañamientos
+  {
+    id: "15",
+    name: "Papas Fritas",
+    description: "Plato de papas fritas crujientes",
+    price: 8.99,
+    image: "/acomp-papas-fritas.jpg",
+    category: "acompañamientos",
+  },
+  {
+    id: "16",
+    name: "Ensalada",
+    description: "Ensalada fresca con lechuga, tomate, cebolla y aderezo",
+    price: 8.99,
+    image: "/acomp-ensalada.jpg",
+    category: "acompañamientos",
+  }
 ]
 
 export function RestaurantApp({ tableNumber }) {
@@ -119,14 +185,15 @@ export function RestaurantApp({ tableNumber }) {
   // Filtrado por categoría
   const hamburguesas = menuItems.filter((item) => item.category === "hamburguesas")
   const cervezas = menuItems.filter((item) => item.category === "cervezas")
+  const gaseosas = menuItems.filter((item) => item.category === "gaseosas")
+  const acompañamientos = menuItems.filter((item) => item.category === "acompañamientos")
 
   // Puedes agregar más categorías aquí si tienes más en tu menú
   const sections = [
     { key: "hamburguesas", title: "🍔 Hamburguesas", items: hamburguesas },
     { key: "cervezas", title: "🍺 Cervezas", items: cervezas },
-    // Ejemplo para acompañamientos y gaseosas si agregas esos productos
-    // { key: "acompañamientos", title: "🍟 Acompañamientos", items: acompañamientos },
-    // { key: "gaseosas", title: "🥤 Gaseosas", items: gaseosas },
+    { key: "acompañamientos", title: "🍟 Acompañamientos", items: acompañamientos },
+    { key: "gaseosas", title: "🥤 Gaseosas", items: gaseosas },
   ]
 
   // Nuevo: función para finalizar pedido y mostrar mensaje según dispositivo
