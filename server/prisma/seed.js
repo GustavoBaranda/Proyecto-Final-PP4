@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { hashPassword } from '../utils/hashPassword.js';
 
 const prisma = new PrismaClient();
 
@@ -90,6 +91,23 @@ async function main() {
     skipDuplicates: true,
   });
   console.log('✅ Seed de mesas ejecutado con éxito');
+
+  // Seed de usuario ADMIN
+  const adminPassword = await hashPassword('admin123');
+  const adminUser = {
+    email: 'admin@restaurant.com',
+    name: 'Administrador',
+    password: adminPassword,
+    role: 'ADMIN',
+  };
+
+  await prisma.user.upsert({
+    where: { email: adminUser.email },
+    update: adminUser,
+    create: adminUser,
+  });
+
+  console.log('✅ Seed de usuario ADMIN ejecutado con éxito');
 }
 
 main()

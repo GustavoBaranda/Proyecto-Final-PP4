@@ -24,11 +24,5 @@ const config = {
   // Otras configuraciones
 };
 
-// CORS configuration is now handled in config/cors/cors.js
-// This export is kept for backward compatibility but should be removed
-export const corsOptions = {
-  origin: '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-};
+// CORS configuration is handled in config/cors/cors.js
 export default config;
