@@ -10,8 +10,8 @@ import { adminMiddleware } from '../middlewares/authHandler.js';
 
 const router = express.Router();
 
-router.get('/', adminMiddleware, getMesas);
-router.get('/:id', adminMiddleware, getMesaById);
+router.get('/', getMesas);
+router.get('/:id', getMesaById);
 router.post('/', adminMiddleware, createMesa);
 router.put('/:id', adminMiddleware, updateMesa);
 router.delete('/:id', adminMiddleware, deleteMesa);
