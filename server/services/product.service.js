@@ -60,10 +60,10 @@ const productService = {
   // Crear un producto
   createProduct: async (productData) => {
     try {
-      const { nombre, descripcion, precio, categoria } = productData;
+      const { nombre, descripcion, precio, categoria, imagenUrl } = productData;
 
       const newProduct = await prisma.producto.create({
-        data: { nombre, descripcion, precio, categoria },
+        data: { nombre, descripcion, precio, categoria, imagenUrl },
       });
 
       return newProduct;
@@ -79,7 +79,7 @@ const productService = {
   // Actualizar un producto
   updateProduct: async (id, productData) => {
     try {
-      const { nombre, descripcion, precio, categoria } = productData;
+      const { nombre, descripcion, precio, categoria, imagenUrl } = productData;
 
       // Verificar si el producto existe
       const existingProduct = await prisma.producto.findUnique({
@@ -93,7 +93,7 @@ const productService = {
       // Actualizar el producto
       const updatedProduct = await prisma.producto.update({
         where: { id: parseInt(id) },
-        data: { nombre, descripcion, precio, categoria },
+        data: { nombre, descripcion, precio, categoria, imagenUrl },
       });
 
       return updatedProduct;
