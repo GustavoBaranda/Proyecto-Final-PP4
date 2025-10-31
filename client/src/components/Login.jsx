@@ -15,16 +15,37 @@ export function Login({ onLogin }) {
     setIsLoading(true)
     setError("")
 
-    // Simular autenticación (en producción esto sería una API)
-    setTimeout(() => {
-      if (credentials.username === "admin" && credentials.password === "admin123") {
-        onLogin(true)
-      } else {
-        setError("Usuario o contraseña incorrectos")
+    const API_BASE =
+      process.env.NODE_ENV === "production"
+        ? "https://proyecto-final-pp-4-back.vercel.app"
+        : "http://localhost:3000"
+
+    try {
+      const res = await fetch(`${API_BASE}/api/users/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: credentials.username,
+          password: credentials.password,
+        }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+
+      if (!res.ok) {
+        const message = data?.message || data?.error || "Error de autenticación"
+        setError(message)
         onLogin(false)
+      } else {
+        // onLogin recibe true y opcionalmente los datos de respuesta (token/user)
+        onLogin(true, data)
       }
+    } catch (err) {
+      setError("Error de conexión con el servidor")
+      onLogin(false)
+    } finally {
       setIsLoading(false)
-    }, 1000)
+    }
   }
 
   const handleChange = (e) => {

@@ -8,9 +8,9 @@ export function OrderManagement() {
       tableNumber: 3,
       customerName: "Juan Pérez",
       items: [
-        { name: "Hamburguesa Clásica", quantity: 2, price: 12.99 },
-        { name: "Papas Fritas", quantity: 1, price: 4.99 },
-        { name: "Coca Cola", quantity: 2, price: 2.99 },
+        { name: "Hamburguesa Clásica", quantity: 2, precio: 12.99 },
+        { name: "Papas Fritas", quantity: 1, precio: 4.99 },
+        { name: "Coca Cola", quantity: 2, precio: 2.99 },
       ],
       total: 33.96,
       status: "pending",
@@ -22,8 +22,8 @@ export function OrderManagement() {
       tableNumber: 7,
       customerName: "María García",
       items: [
-        { name: "Hamburguesa BBQ", quantity: 1, price: 14.99 },
-        { name: "Cerveza Artesanal", quantity: 1, price: 5.99 },
+        { name: "Hamburguesa BBQ", quantity: 1, precio: 14.99 },
+        { name: "Cerveza Artesanal", quantity: 1, precio: 5.99 },
       ],
       total: 20.98,
       status: "preparing",
@@ -35,8 +35,8 @@ export function OrderManagement() {
       tableNumber: 2,
       customerName: "Carlos López",
       items: [
-        { name: "Hamburguesa Vegetariana", quantity: 1, price: 13.99 },
-        { name: "Agua Mineral", quantity: 1, price: 1.99 },
+        { name: "Hamburguesa Vegetariana", quantity: 1, precio: 13.99 },
+        { name: "Agua Mineral", quantity: 1, precio: 1.99 },
       ],
       total: 15.98,
       status: "ready",
@@ -48,9 +48,9 @@ export function OrderManagement() {
       tableNumber: 5,
       customerName: "Ana Martínez",
       items: [
-        { name: "Doble Cheeseburger", quantity: 1, price: 16.99 },
-        { name: "Papas Fritas", quantity: 1, price: 4.99 },
-        { name: "Milkshake", quantity: 1, price: 6.99 },
+        { name: "Doble Cheeseburger", quantity: 1, precio: 16.99 },
+        { name: "Papas Fritas", quantity: 1, precio: 4.99 },
+        { name: "Milkshake", quantity: 1, precio: 6.99 },
       ],
       total: 28.97,
       status: "completed",
@@ -178,7 +178,7 @@ export function OrderManagement() {
                       <span>
                         {item.quantity}x {item.name}
                       </span>
-                      <span>${(item.price * item.quantity).toFixed(2)}</span>
+                      <span>${(item.precio * item.quantity).toFixed(2)}</span>
                     </div>
                   ))}
                   {order.items.length > 2 && (
@@ -244,7 +244,7 @@ export function OrderManagement() {
                         <span className="font-medium">{item.name}</span>
                         <span className="text-gray-600 ml-2">x{item.quantity}</span>
                       </div>
-                      <span className="font-semibold">${(item.price * item.quantity).toFixed(2)}</span>
+                      <span className="font-semibold">${(item.precio * item.quantity).toFixed(2)}</span>
                     </div>
                   ))}
                   <div className="border-t border-gray-200 pt-3 flex justify-between items-center">

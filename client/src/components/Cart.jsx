@@ -71,9 +71,9 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: items.map(item => ({
-            title: item.name,
+            title: item.nombre,
             quantity: item.quantity,
-            unit_price: item.price
+            unit_price: item.precio
           })),
           payer: { email }
         })
@@ -208,13 +208,13 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                   <div key={item.id} className="flex bg-orange-50 p-4 items-center space-x-4 border border-orange-200 rounded-xl">
                     {/* Imagen */}
                     <img
-                      src={item.image || "/placeholder.svg"}
-                      alt={item.name}
+                      src={item.imagenUrl || "/placeholder.svg"}
+                      alt={item.nombre}
                       className="w-16 h-16 object-cover rounded-xl"
                     />
                     {/* Info principal */}
                     <div className="flex-1 flex flex-col justify-between h-full">
-                      <h3 className="font-medium text-orange-700">{item.name}</h3>
+                      <h3 className="font-medium text-orange-700">{item.nombre}</h3>
                       <button
                         onClick={() => onRemoveItem(item.id)}
                         className="text-orange-600 text-sm hover:underline w-fit pt-1"
@@ -241,7 +241,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                         </button>
                       </div>
                       {/* Precio centrado */}
-                      <p className="text-lg font-bold text-orange-700 text-center">${item.price.toFixed(2)}</p>
+                      <p className="text-lg font-bold text-orange-700 text-center">${item.precio.toFixed(2)}</p>
                     </div>
                   </div>
                 ))}
@@ -270,10 +270,10 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                     <tbody>
                       {items.map((item) => (
                         <tr key={item.id} className="border-b border-orange-200 last:border-b-0">
-                          <td className="py-2 text-orange-700">{item.name}</td>
+                          <td className="py-2 text-orange-700">{item.nombre}</td>
                           <td className="py-2 text-center text-orange-700">{item.quantity}</td>
-                          <td className="py-2 text-end text-orange-700">${item.price.toFixed(2)}</td>
-                          <td className="py-2 font-semibold text-end text-orange-700">${(item.price * item.quantity).toFixed(2)}</td>
+                          <td className="py-2 text-end text-orange-700">${item.precio.toFixed(2)}</td>
+                          <td className="py-2 font-semibold text-end text-orange-700">${(item.precio * item.quantity).toFixed(2)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -392,10 +392,10 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                   {items.map((item) => (
 
                     <tr key={item.id} className="border-b border-orange-200 last:border-b-0">
-                      <td className="py-2 text-orange-700">{item.name}</td>
+                      <td className="py-2 text-orange-700">{item.nombre}</td>
                       <td className="py-2 text-center text-orange-700">{item.quantity}</td>
-                      <td className="py-2 text-end text-orange-700">${item.price.toFixed(2)}</td>
-                      <td className="py-2 font-semibold text-end text-orange-700">${(item.price * item.quantity).toFixed(2)}</td>
+                      <td className="py-2 text-end text-orange-700">${item.precio.toFixed(2)}</td>
+                      <td className="py-2 font-semibold text-end text-orange-700">${(item.precio * item.quantity).toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>

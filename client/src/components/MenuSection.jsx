@@ -11,14 +11,14 @@ export function MenuSection({ title, items, onAddToCart }) {
             className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow flex flex-col min-h-[420px]"
           >
             <div className="aspect-video bg-gray-100 overflow-hidden">
-              <img src={item.image || "/placeholder.svg"} alt={item.name} className="w-full h-full object-cover" />
+              <img src={item.imagenUrl || "/placeholder.svg"} alt={item.nombre} className="w-full h-full object-cover" />
             </div>
             <div className="flex-1 flex flex-col p-6">
               <div className="flex justify-between items-start mb-2">
-                <h3 className="text-lg font-semibold text-gray-900">{item.name}</h3>
-                <span className="text-lg font-bold text-orange-600">${item.price.toFixed(2)}</span>
+                <h3 className="text-lg font-semibold text-gray-900">{item.nombre}</h3>
+                <span className="text-lg font-bold text-orange-600">${item.precio.toFixed(2)}</span>
               </div>
-              <p className="text-gray-600 text-sm mb-4 leading-relaxed">{item.description}</p>
+              <p className="text-gray-600 text-sm mb-4 leading-relaxed">{item.detalle}</p>
               <div className="mt-auto">
                 <button
                   onClick={() => onAddToCart(item)}
