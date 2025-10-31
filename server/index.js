@@ -13,7 +13,7 @@ import { corsOptions } from './config/index.js';
 const app = express();
 
 // Middlewares
-app.use(corsOptions); // Configuración unificada de CORS
+app.use(corsHandler);   // Configuración unificada de CORS
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
