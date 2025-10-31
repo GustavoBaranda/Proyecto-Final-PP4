@@ -1,43 +1,19 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
-// Configuración de CORS basada en variables de entorno
-const getAllowedOrigins = () => {
-  const origins = [];
-
-  // Agregar URL del frontend desde variable de entorno
-  if (process.env.FRONTEND_URL) {
-    origins.push(process.env.FRONTEND_URL);
-  }
-
-  // Agregar URLs de producción
-  origins.push('https://proyecto-final-pp-4.vercel.app');
-
-
-    origins.push('http://localhost:5173');
-  
-
-  return origins;
-};
-
-const allowedOrigins = getAllowedOrigins();
+// Configuración de CORS
+const allowedOrigins = [
+  'http://localhost:5173', // Frontend local
+  'https://proyecto-final-pp-4.vercel.app', // Frontend producción
+  ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []), // URL adicional desde env
+];
 
 export const corsConfig = {
-  origin: function (origin, callback) {
-    // Permitir requests sin origin (ej: mobile apps, Postman, etc.)
-    if (!origin) {
+  origin: (origin, callback) => {
+    // Permitir requests sin origin (mobile apps, Postman, etc.)
+    if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
-
-    // Permitir orígenes en la lista blanca
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    // Log para debugging
-    console.log(`CORS blocked origin: ${origin}`);
-    console.log(`Allowed origins: ${allowedOrigins.join(', ')}`);
-
     callback(new Error('Not allowed by CORS'));
   },
   credentials: true,
