@@ -81,7 +81,7 @@ export const deleteProduct = async (req, res, next) => {
 };
 
 function validateProducto(body) {
-  const { nombre, descripcion, precio, categoria } = body;
+  const { nombre, descripcion, precio, categoria, imagenUrl } = body;
 
   const errors = [];
 
@@ -110,6 +110,17 @@ function validateProducto(body) {
     errors.push({
       field: 'categoria',
       message: 'La categoría es obligatoria y debe ser un string.',
+    });
+  }
+
+  if (
+    imagenUrl !== undefined &&
+    imagenUrl !== null &&
+    typeof imagenUrl !== 'string'
+  ) {
+    errors.push({
+      field: 'imagenUrl',
+      message: 'La URL de imagen debe ser un string.',
     });
   }
 
