@@ -11,139 +11,28 @@ export function RestaurantApp({ tableNumber }) {
   const [addMessage, setAddMessage] = useState("")
   const [purchaseCompleted, setPurchaseCompleted] = useState(false) // Nuevo estado
   const [menuItems, setMenuItems] = useState([
-    // Hamburguesas
-    {
-      id: "1",
-      nombre: "Hamburguesa Clásica",
-      detalle: "Carne de res, lechuga, tomate, cebolla, pepinillos y salsa especial",
-      precio: 12.99,
-      imagenUrl: "/classic-hamburger.jpg",
-      categoria: "hamburguesas",
-    },
-    {
-      id: "2",
-      nombre: "Hamburguesa BBQ",
-      detalle: "Carne de res, bacon, cebolla caramelizada, queso cheddar y salsa BBQ",
-      precio: 15.99,
-      imagenUrl: "/bbq-hamburger-with-bacon.jpg",
-      categoria: "hamburguesas",
-    },
-    {
-      id: "3",
-      nombre: "Hamburguesa Veggie",
-      detalle: "Hamburguesa de lentejas, aguacate, tomate, lechuga y mayonesa vegana",
-      precio: 11.99,
-      imagenUrl: "/vegetarian-burger.png",
-      categoria: "hamburguesas",
-    },
-    {
-      id: "4",
-      nombre: "Hamburguesa Doble",
-      detalle: "Doble carne de res, doble queso, bacon, lechuga y salsa especial",
-      precio: 18.99,
-      imagenUrl: "/double-cheeseburger.png",
-      categoria: "hamburguesas",
-    },
-    // Cervezas
-    {
-      id: "5",
-      nombre: "Cerveza Artesanal IPA",
-      detalle: "Cerveza India Pale Ale con notas cítricas y amargor balanceado",
-      precio: 6.99,
-      imagenUrl: "/cerveza-artesanal-ipa.jpg",
-      categoria: "cervezas",
-    },
-    {
-      id: "6",
-      nombre: "Cerveza Lager",
-      detalle: "Cerveza rubia ligera y refrescante, perfecta para acompañar",
-      precio: 4.99,
-      imagenUrl: "/cerveza-lager-rubia.jpg",
-      categoria: "cervezas",
-    },
-    {
-      id: "7",
-      nombre: "Cerveza Stout",
-      detalle: "Cerveza negra cremosa con notas de café y chocolate",
-      precio: 7.99,
-      imagenUrl: "/cerveza-stout-negra.jpg",
-      categoria: "cervezas",
-    },
-    {
-      id: "8",
-      nombre: "Cerveza Sin Alcohol",
-      detalle: "Cerveza con todo el sabor pero sin alcohol, refrescante y ligera",
-      precio: 3.99,
-      imagenUrl: "/cerveza-sin-alcohol.jpg",
-      categoria: "cervezas",
-    },
-    // Gaseosas
-    {
-      id: "9",
-      nombre: "Coca Cola",
-      detalle: "Lata de Coca-Cola de 300ml",
-      precio: 3.99,
-      imagenUrl: "/gaseosa-coca.jpg",
-      categoria: "gaseosas",
-    },
-    {
-      id: "10",
-      nombre: "Sprite",
-      detalle: "Lata de Sprite de 300ml",
-      precio: 3.99,
-      imagenUrl: "/gaseosa-sprite.jpg",
-      categoria: "gaseosas",
-    },
-    {
-      id: "11",
-      nombre: "Coca Cola Light",
-      detalle: "Lata de Coca-Cola light de 300ml",
-      precio: 3.99,
-      imagenUrl: "/gaseosa-coca-light.jpg",
-      categoria: "gaseosas",
-    },
-    {
-      id: "12",
-      nombre: "Sprite Zero",
-      detalle: "Lata de Sprite Zero de 300ml",
-      precio: 3.99,
-      imagenUrl: "/gaseosa-sprite-light.jpg",
-      categoria: "gaseosas",
-    },
-    {
-      id: "13",
-      nombre: "Fanta",
-      detalle: "Lata de Fanta de 300ml",
-      precio: 3.99,
-      imagenUrl: "/gaseosa-fanta.jpg",
-      categoria: "gaseosas",
-    },
-    {
-      id: "14",
-      nombre: "Tónica",
-      detalle: "Lata de Tónica de 300ml",
-      precio: 3.99,
-      imagenUrl: "/gaseosa-tonica.jpg",
-      categoria: "gaseosas",
-    },
-    // Acompañamientos
-    {
-      id: "15",
-      nombre: "Papas Fritas",
-      detalle: "Plato de papas fritas crujientes",
-      precio: 8.99,
-      imagenUrl: "/acomp-papas-fritas.jpg",
-      categoria: "acompañamientos",
-    },
-    {
-      id: "16",
-      nombre: "Ensalada",
-      detalle: "Ensalada fresca con lechuga, tomate, cebolla y aderezo",
-      precio: 8.99,
-      imagenUrl: "/acomp-ensalada.jpg",
-      categoria: "acompañamientos",
-    }
+   
   ])
+
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    const loadProducts = async () => {
+        const url = "http://localhost:3000/api/products"
+        const res = await fetch(url, { signal: controller.signal })
+       
+        const data = await res.json()
+        console.log(data)
+        setMenuItems(data)
+    }
+
+    loadProducts()
+
+    return () => controller.abort()
+  }, [])
+
+console.log(menuItems)
 
   const addToCart = (item) => {
     setCart((prevCart) => {
