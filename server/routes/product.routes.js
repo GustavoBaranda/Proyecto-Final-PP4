@@ -9,7 +9,7 @@ import { adminMiddleware } from '../middlewares/authHandler.js';
 
 const router = express.Router();
 
-router.get('/', adminMiddleware, getProducts);
+router.get('/', getProducts);
 router.post('/', adminMiddleware, createProduct);
 router.put('/:id', adminMiddleware, updateProduct);
 router.delete('/:id', adminMiddleware, deleteProduct);
