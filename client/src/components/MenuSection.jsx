@@ -18,7 +18,7 @@ export function MenuSection({ title, items, onAddToCart }) {
                 <h3 className="text-lg font-semibold text-gray-900">{item.nombre}</h3>
                 <span className="text-lg font-bold text-orange-600">${item.precio.toFixed(2)}</span>
               </div>
-              <p className="text-gray-600 text-sm mb-4 leading-relaxed">{item.detalle}</p>
+              <p className="text-gray-600 text-sm mb-4 leading-relaxed">{item.descripcion}</p>
               <div className="mt-auto">
                 <button
                   onClick={() => onAddToCart(item)}

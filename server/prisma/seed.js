@@ -5,87 +5,118 @@ const prisma = new PrismaClient();
 
 async function main() {
   // Seed de productos
-  const products = [
-    // Comidas
+ const products = [
     {
-      nombre: 'Hamburguesa Clásica',
-      descripcion: 'Pan, carne, lechuga, tomate y queso',
-      precio: 1200,
-      categoria: 'Comida',
-      imagenUrl:
-        'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500',
+      nombre: "Hamburguesa Clásica",
+      descripcion: "Carne de res, lechuga, tomate, cebolla, pepinillos y salsa especial",
+      precio: 12.99,
+      imagenUrl: "/classic-hamburger.jpg",
+      categoria: "hamburguesas",
     },
     {
-      nombre: 'Pizza Margarita',
-      descripcion: 'Masa, tomate, mozzarella y albahaca',
-      precio: 1500,
-      categoria: 'Comida',
-      imagenUrl:
-        'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500',
+      nombre: "Hamburguesa BBQ",
+      descripcion: "Carne de res, bacon, cebolla caramelizada, queso cheddar y salsa BBQ",
+      precio: 15.99,
+      imagenUrl: "/bbq-hamburger-with-bacon.jpg",
+      categoria: "hamburguesas",
     },
     {
-      nombre: 'Ensalada César',
-      descripcion: 'Lechuga, pollo, queso parmesano y aderezo César',
-      precio: 1000,
-      categoria: 'Comida',
-      imagenUrl: 'https://images.unsplash.com/photo-1546793665-c74683f339c1?w=500',
+      nombre: "Hamburguesa Veggie",
+      descripcion: "Hamburguesa de lentejas, aguacate, tomate, lechuga y mayonesa vegana",
+      precio: 11.99,
+      imagenUrl: "/vegetarian-burger.png",
+      categoria: "hamburguesas",
     },
     {
-      nombre: 'Papas Fritas',
-      descripcion: 'Papas fritas crujientes con sal',
-      precio: 500,
-      categoria: 'Comida',
-      imagenUrl:
-        'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500',
+      nombre: "Hamburguesa Doble",
+      descripcion: "Doble carne de res, doble queso, bacon, lechuga y salsa especial",
+      precio: 18.99,
+      imagenUrl: "/double-cheeseburger.png",
+      categoria: "hamburguesas",
     },
     {
-      nombre: 'Sándwich de Pollo',
-      descripcion: 'Pan, pollo a la plancha, lechuga y mayonesa',
-      precio: 1100,
-      categoria: 'Comida',
-      imagenUrl:
-        'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500',
-    },
-
-    // Bebidas
-    {
-      nombre: 'Coca-Cola 500ml',
-      descripcion: 'Bebida gaseosa clásica',
-      precio: 300,
-      categoria: 'Bebida',
-      imagenUrl: 'https://images.unsplash.com/photo-1554866585-cd94860890b7?w=500',
+      nombre: "Cerveza Artesanal IPA",
+      descripcion: "Cerveza India Pale Ale con notas cítricas y amargor balanceado",
+      precio: 6.99,
+      imagenUrl: "/cerveza-artesanal-ipa.jpg",
+      categoria: "cervezas",
     },
     {
-      nombre: 'Agua Mineral 500ml',
-      descripcion: 'Agua mineral sin gas',
-      precio: 200,
-      categoria: 'Bebida',
-      imagenUrl:
-        'https://images.unsplash.com/photo-1523362628745-0c100150b504?w=500',
+      nombre: "Cerveza Lager",
+      descripcion: "Cerveza rubia ligera y refrescante, perfecta para acompañar",
+      precio: 4.99,
+      imagenUrl: "/cerveza-lager-rubia.jpg",
+      categoria: "cervezas",
     },
     {
-      nombre: 'Jugo de Naranja Natural',
-      descripcion: 'Jugo exprimido al momento',
-      precio: 400,
-      categoria: 'Bebida',
-      imagenUrl:
-        'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=500',
+      nombre: "Cerveza Stout",
+      descripcion: "Cerveza negra cremosa con notas de café y chocolate",
+      precio: 7.99,
+      imagenUrl: "/cerveza-stout-negra.jpg",
+      categoria: "cervezas",
     },
     {
-      nombre: 'Cerveza Rubia 330ml',
-      descripcion: 'Cerveza artesanal ligera',
-      precio: 350,
-      categoria: 'Bebida',
-      imagenUrl:
-        'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=500',
+      nombre: "Cerveza Sin Alcohol",
+      descripcion: "Cerveza con todo el sabor pero sin alcohol, refrescante y ligera",
+      precio: 3.99,
+      imagenUrl: "/cerveza-sin-alcohol.jpg",
+      categoria: "cervezas",
     },
     {
-      nombre: 'Café Espresso',
-      descripcion: 'Café intenso y aromático',
-      precio: 250,
-      categoria: 'Bebida',
-      imagenUrl:
-        'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=500',
+      nombre: "Coca Cola",
+      descripcion: "Lata de Coca-Cola de 300ml",
+      precio: 3.99,
+      imagenUrl: "/gaseosa-coca.jpg",
+      categoria: "gaseosas",
+    },
+    {
+      nombre: "Sprite",
+      descripcion: "Lata de Sprite de 300ml",
+      precio: 3.99,
+      imagenUrl: "/gaseosa-sprite.jpg",
+      categoria: "gaseosas",
+    },
+    {
+      nombre: "Coca Cola Light",
+      descripcion: "Lata de Coca-Cola light de 300ml",
+      precio: 3.99,
+      imagenUrl: "/gaseosa-coca-light.jpg",
+      categoria: "gaseosas",
+    },
+    {
+      nombre: "Sprite Zero",
+      descripcion: "Lata de Sprite Zero de 300ml",
+      precio: 3.99,
+      imagenUrl: "/gaseosa-sprite-light.jpg",
+      categoria: "gaseosas",
+    },
+    {
+      nombre: "Fanta",
+      descripcion: "Lata de Fanta de 300ml",
+      precio: 3.99,
+      imagenUrl: "/gaseosa-fanta.jpg",
+      categoria: "gaseosas",
+    },
+    {
+      nombre: "Tónica",
+      descripcion: "Lata de Tónica de 300ml",
+      precio: 3.99,
+      imagenUrl: "/gaseosa-tonica.jpg",
+      categoria: "gaseosas",
+    },
+    {
+      nombre: "Papas Fritas",
+      descripcion: "Plato de papas fritas crujientes",
+      precio: 8.99,
+      imagenUrl: "/acomp-papas-fritas.jpg",
+      categoria: "acompañamientos",
+    },
+    {
+      nombre: "Ensalada",
+      descripcion: "Ensalada fresca con lechuga, tomate, cebolla y aderezo",
+      precio: 8.99,
+      imagenUrl: "/acomp-ensalada.jpg",
+      categoria: "acompañamientos",
     },
   ];
 

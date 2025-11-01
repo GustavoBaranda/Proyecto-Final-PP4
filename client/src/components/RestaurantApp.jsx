@@ -9,22 +9,46 @@ export function RestaurantApp({ tableNumber }) {
   const [showCart, setShowCart] = useState(false)
   const [selectedSection, setSelectedSection] = useState(null)
   const [addMessage, setAddMessage] = useState("")
-  const [purchaseCompleted, setPurchaseCompleted] = useState(false) // Nuevo estado
-  const [menuItems, setMenuItems] = useState([
-   
-  ])
-
+  const [purchaseCompleted, setPurchaseCompleted] = useState(false) 
+  const [menuItems, setMenuItems] = useState([])
+  const [loading, setLoading] = useState(false) 
+  const [error, setError] = useState(null) 
+  
 
   useEffect(() => {
     const controller = new AbortController()
+    const { signal } = controller
 
     const loadProducts = async () => {
+      setLoading(true)
+      setError(null)
+      const start = Date.now()
+      try {
         const url = "http://localhost:3000/api/products"
-        const res = await fetch(url, { signal: controller.signal })
-       
+        const res = await fetch(url, { signal })
+
+        if (!res.ok) {
+          throw new Error(`Error al cargar productos: ${res.status} ${res.statusText}`)
+        }
+
         const data = await res.json()
-        console.log(data)
-        setMenuItems(data)
+        const items = Array.isArray(data) ? data : data?.data ?? []
+        setMenuItems(items)
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          // petición abortada
+          return
+        }
+        console.error(err)
+        setError(err.message || 'Error desconocido')
+      } finally {
+        const elapsed = Date.now() - start
+        const minDuration = 1000 
+        if (elapsed < minDuration) {
+          await new Promise((r) => setTimeout(r, minDuration - elapsed))
+        }
+        setLoading(false)
+      }
     }
 
     loadProducts()
@@ -76,21 +100,19 @@ console.log(menuItems)
   const gaseosas = menuItems.filter((item) => item.categoria === "gaseosas")
   const acompañamientos = menuItems.filter((item) => item.categoria === "acompañamientos")
 
-  // Puedes agregar más categorías aquí si tienes más en tu menú
-  const sections = [
+   const sections = [
     { key: "hamburguesas", title: "🍔 Hamburguesas", items: hamburguesas },
     { key: "cervezas", title: "🍺 Cervezas", items: cervezas },
     { key: "acompañamientos", title: "🍟 Acompañamientos", items: acompañamientos },
     { key: "gaseosas", title: "🥤 Gaseosas", items: gaseosas },
   ]
 
-  // Nuevo: función para finalizar pedido y mostrar mensaje según dispositivo
-  const handleFinishOrder = (deviceType) => {
-    // Aquí podrías agregar lógica según el dispositivo si lo necesitas
+ 
+  const handleFinishOrder = (deviceType) => {    
     setPurchaseCompleted(true)
-    setCart([]) // Vacía el carrito
-    setShowCart(false) // Cierra el modal del carrito
-    setTimeout(() => setPurchaseCompleted(false), 3000) // Oculta el mensaje después de 3 segundos
+    setCart([]) 
+    setShowCart(false)
+    setTimeout(() => setPurchaseCompleted(false), 3000) 
   }
 
   return (
@@ -147,25 +169,42 @@ console.log(menuItems)
       </header>
       {/* Menu */}
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-8">
-        {selectedSection
-          ? sections
-              .filter((section) => section.key === selectedSection)
-              .map((section) => (
-                <MenuSection
-                  key={section.key}
-                  title={section.title}
-                  items={section.items}
-                  onAddToCart={addToCart}
-                />
-              ))
-          : sections.map((section) => (
+        {loading ? (
+          <div className="flex items-center justify-center min-h-[60vh]" role="status" aria-live="polite" aria-label="Cargando">
+            <div className="flex items-center space-x-4">
+              <span className="h-8 w-8 bg-orange-600 rounded-full animate-pulse" style={{ animationDelay: "0ms" }} />
+              <span className="h-8 w-8 bg-orange-600 rounded-full animate-pulse" style={{ animationDelay: "150ms" }} />
+              <span className="h-8 w-8 bg-orange-600 rounded-full animate-pulse" style={{ animationDelay: "300ms" }} />
+            </div>
+          </div>
+        ) : error ? (
+          <div className="text-center text-red-600 py-8">
+            <p className="font-semibold">Error al cargar productos</p>
+            <p className="text-sm mt-2">{error}</p>
+          </div>
+        ) : menuItems.length === 0 ? (
+          <div className="text-center text-gray-600 py-8">No hay productos disponibles.</div>
+        ) : selectedSection ? (
+          sections
+            .filter((section) => section.key === selectedSection)
+            .map((section) => (
               <MenuSection
                 key={section.key}
                 title={section.title}
                 items={section.items}
                 onAddToCart={addToCart}
               />
-            ))}
+            ))
+        ) : (
+          sections.map((section) => (
+            <MenuSection
+              key={section.key}
+              title={section.title}
+              items={section.items}
+              onAddToCart={addToCart}
+            />
+          ))
+        )}
       </main>
       {/* Cart Modal */}
       <Cart
