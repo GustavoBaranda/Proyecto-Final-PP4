@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Lock, User, Eye, EyeOff } from "lucide-react"
+import API_BASE from "../config/api"
 
 export function Login({ onLogin }) {
   const [credentials, setCredentials] = useState({
@@ -15,11 +16,7 @@ export function Login({ onLogin }) {
     setIsLoading(true)
     setError("")
 
-    const API_BASE =
-      process.env.NODE_ENV === "production"
-        ? "https://proyecto-final-pp-4-back.vercel.app"
-        : "http://localhost:3000"
-
+    // ahora usamos API_BASE importado
     try {
       const res = await fetch(`${API_BASE}/api/users/login`, {
         method: "POST",
@@ -37,7 +34,30 @@ export function Login({ onLogin }) {
         setError(message)
         onLogin(false)
       } else {
-        // onLogin recibe true y opcionalmente los datos de respuesta (token/user)
+        // intentar obtener token de varias propiedades comunes
+        const token =
+          data?.token ??
+          data?.accessToken ??
+          data?.access_token ??
+          data?.jwt ??
+          (data?.data && (data.data.token || data.data.accessToken))
+
+        if (token) {
+          localStorage.setItem("token", token)
+          console.log("token guardado:", token)
+        } else {
+          console.warn("Login correcto pero no se encontró token en la respuesta:", data)
+        }
+
+        // opcional: guardar info de usuario si viene
+        const user = data?.user ?? data?.data ?? null
+        if (user) {
+          try {
+            localStorage.setItem("user", JSON.stringify(user))
+          } catch { /* noop */ }
+        }
+
+        // onLogin recibe true y los datos de respuesta
         onLogin(true, data)
       }
     } catch (err) {

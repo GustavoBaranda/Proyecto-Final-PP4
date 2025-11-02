@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import API_BASE from "../config/api"
 import { MenuSection } from "./MenuSection"
 import { Cart } from "./Cart"
 import { Handbag, MapPin } from "lucide-react"
@@ -24,7 +25,7 @@ export function RestaurantApp({ tableNumber }) {
       setError(null)
       const start = Date.now()
       try {
-        const url = "http://localhost:3000/api/products"
+        const url = `${API_BASE}/api/products`
         const res = await fetch(url, { signal })
 
         if (!res.ok) {
