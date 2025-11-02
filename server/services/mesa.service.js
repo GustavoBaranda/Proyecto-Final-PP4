@@ -54,13 +54,14 @@ const mesaService = {
   // Crear una mesa
   createMesa: async (mesaData) => {
     try {
-      const { numero, locacion, estado } = mesaData;
+      const { numero, locacion, estado, capacity } = mesaData;
 
       const newMesa = await prisma.mesa.create({
         data: {
           numero,
           locacion,
           estado: estado ? estado.toUpperCase() : 'HABILITADO',
+          capacity: capacity != null ? parseInt(capacity, 10) : undefined,
         },
       });
 
@@ -74,7 +75,7 @@ const mesaService = {
   // Actualizar una mesa
   updateMesa: async (id, mesaData) => {
     try {
-      const { numero, locacion, estado } = mesaData;
+      const { numero, locacion, estado, capacity } = mesaData;
 
       // Verificar si la mesa existe
       const existingMesa = await prisma.mesa.findUnique({
@@ -90,6 +91,7 @@ const mesaService = {
       if (numero !== undefined) updateData.numero = numero;
       if (locacion !== undefined) updateData.locacion = locacion;
       if (estado !== undefined) updateData.estado = estado.toUpperCase();
+      if (capacity !== undefined) updateData.capacity = parseInt(capacity, 10);
 
       // Actualizar la mesa
       const updatedMesa = await prisma.mesa.update({

@@ -34,6 +34,17 @@ export const getMesas = async (req, res, next) => {
   }
 };
 
+export const getAllMesas = async (req, res, next) => {
+  try {
+    const estado = req.query.estado ?? null;
+    const mesas = await mesaService.getAllMesas(estado);
+    // devolver todo (incluye capacity)
+    res.json({ success: true, data: mesas });
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const getMesaById = async (req, res, next) => {
   try {
     const { id } = req.params;

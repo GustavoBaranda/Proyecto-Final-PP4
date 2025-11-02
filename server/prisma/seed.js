@@ -12,6 +12,7 @@ async function main() {
       precio: 12.99,
       imagenUrl: "/classic-hamburger.jpg",
       categoria: "hamburguesas",
+      estado: "Disponible",
     },
     {
       nombre: "Hamburguesa BBQ",
@@ -19,6 +20,7 @@ async function main() {
       precio: 15.99,
       imagenUrl: "/bbq-hamburger-with-bacon.jpg",
       categoria: "hamburguesas",
+      estado: "Disponible",
     },
     {
       nombre: "Hamburguesa Veggie",
@@ -26,6 +28,7 @@ async function main() {
       precio: 11.99,
       imagenUrl: "/vegetarian-burger.png",
       categoria: "hamburguesas",
+      estado: "Disponible",
     },
     {
       nombre: "Hamburguesa Doble",
@@ -33,6 +36,7 @@ async function main() {
       precio: 18.99,
       imagenUrl: "/double-cheeseburger.png",
       categoria: "hamburguesas",
+      estado: "Disponible",
     },
     {
       nombre: "Cerveza Artesanal IPA",
@@ -40,6 +44,7 @@ async function main() {
       precio: 6.99,
       imagenUrl: "/cerveza-artesanal-ipa.jpg",
       categoria: "cervezas",
+      estado: "Disponible",
     },
     {
       nombre: "Cerveza Lager",
@@ -47,6 +52,7 @@ async function main() {
       precio: 4.99,
       imagenUrl: "/cerveza-lager-rubia.jpg",
       categoria: "cervezas",
+      estado: "Disponible",
     },
     {
       nombre: "Cerveza Stout",
@@ -54,6 +60,7 @@ async function main() {
       precio: 7.99,
       imagenUrl: "/cerveza-stout-negra.jpg",
       categoria: "cervezas",
+      estado: "Disponible",
     },
     {
       nombre: "Cerveza Sin Alcohol",
@@ -61,6 +68,7 @@ async function main() {
       precio: 3.99,
       imagenUrl: "/cerveza-sin-alcohol.jpg",
       categoria: "cervezas",
+      estado: "Disponible",
     },
     {
       nombre: "Coca Cola",
@@ -68,6 +76,7 @@ async function main() {
       precio: 3.99,
       imagenUrl: "/gaseosa-coca.jpg",
       categoria: "gaseosas",
+      estado: "Disponible",
     },
     {
       nombre: "Sprite",
@@ -75,6 +84,7 @@ async function main() {
       precio: 3.99,
       imagenUrl: "/gaseosa-sprite.jpg",
       categoria: "gaseosas",
+      estado: "Disponible",
     },
     {
       nombre: "Coca Cola Light",
@@ -82,6 +92,7 @@ async function main() {
       precio: 3.99,
       imagenUrl: "/gaseosa-coca-light.jpg",
       categoria: "gaseosas",
+      estado: "Disponible",
     },
     {
       nombre: "Sprite Zero",
@@ -89,6 +100,7 @@ async function main() {
       precio: 3.99,
       imagenUrl: "/gaseosa-sprite-light.jpg",
       categoria: "gaseosas",
+      estado: "Disponible",
     },
     {
       nombre: "Fanta",
@@ -96,6 +108,7 @@ async function main() {
       precio: 3.99,
       imagenUrl: "/gaseosa-fanta.jpg",
       categoria: "gaseosas",
+      estado: "Disponible",
     },
     {
       nombre: "Tónica",
@@ -103,6 +116,7 @@ async function main() {
       precio: 3.99,
       imagenUrl: "/gaseosa-tonica.jpg",
       categoria: "gaseosas",
+      estado: "Disponible",
     },
     {
       nombre: "Papas Fritas",
@@ -110,6 +124,7 @@ async function main() {
       precio: 8.99,
       imagenUrl: "/acomp-papas-fritas.jpg",
       categoria: "acompañamientos",
+      estado: "Disponible",
     },
     {
       nombre: "Ensalada",
@@ -117,6 +132,7 @@ async function main() {
       precio: 8.99,
       imagenUrl: "/acomp-ensalada.jpg",
       categoria: "acompañamientos",
+      estado: "Disponible",
     },
   ];
 
@@ -128,11 +144,11 @@ async function main() {
   console.log('✅ Seed de productos de restaurante ejecutado con éxito');
 
   const mesas = [
-    { numero: 1, locacion: 'Interior', estado: 'HABILITADO' },
-    { numero: 2, locacion: 'Interior', estado: 'HABILITADO' },
-    { numero: 3, locacion: 'Terraza', estado: 'HABILITADO' },
-    { numero: 4, locacion: 'Terraza', estado: 'HABILITADO' },
-    { numero: 5, locacion: 'Interior', estado: 'HABILITADO' },
+    { numero: 1, locacion: 'Interior', estado: 'HABILITADO', capacity: 4 },
+    { numero: 2, locacion: 'Interior', estado: 'HABILITADO', capacity: 2 },
+    { numero: 3, locacion: 'Terraza', estado: 'HABILITADO', capacity: 6 },
+    { numero: 4, locacion: 'Terraza', estado: 'HABILITADO', capacity: 4 },
+    { numero: 5, locacion: 'Interior', estado: 'HABILITADO', capacity: 8 },
   ];
 
   await prisma.mesa.createMany({
