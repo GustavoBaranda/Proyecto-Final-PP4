@@ -130,6 +130,7 @@ export const webhook = (req, res) => res.json({ message: 'Webhook' });
 
 export const createOrderDB = async (req, res, next) => {
   try {
+    console.log('Body recibido:', req.body);
     const {
       mesa,
       usuario,
@@ -150,7 +151,7 @@ export const createOrderDB = async (req, res, next) => {
       );
     }
 
-    // 1️⃣ Crear pedido
+    console.log('Creando pedido...');
     const pedido = await createPedido({
       idMesa: parseInt(mesa),
       nombre: usuario,
@@ -159,17 +160,17 @@ export const createOrderDB = async (req, res, next) => {
       fechaHora: new Date(`${fecha} ${hora}`),
     });
 
-    // 2️⃣ Crear detalles del pedido
+    console.log('Creando detalles...');
     const detalles = await createDetallePedido({
       idPedido: pedido.id,
       items: items.map((i) => ({
         idProducto: i.id,
         quantity: i.quantity,
-        price: i.price,
+        price: i.price ?? i.precio,
       })),
     });
 
-    // 3️⃣ Crear pago
+    console.log('Creando pago...');
     const pago = await createPago({
       idPedido: pedido.id,
       metodo: metodoPago.toUpperCase(),
@@ -187,6 +188,7 @@ export const createOrderDB = async (req, res, next) => {
       },
     });
   } catch (error) {
+    console.error('Error en createOrderDB:', error);
     next(error);
   }
 };

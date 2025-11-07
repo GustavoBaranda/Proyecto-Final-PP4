@@ -173,6 +173,28 @@ function SuccessPage() {
     return m ? m[1] : null;
   })();
 
+  useEffect(() => {
+    if (isApproved) {
+      const pedidoStr = localStorage.getItem("ultimoPedido");
+      if (pedidoStr) {
+        fetch("http://localhost:3000/api/payments/create-order-db", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: pedidoStr,
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            // Puedes mostrar un mensaje o limpiar el localStorage
+            localStorage.removeItem("ultimoPedido");
+          })
+          .catch((err) => {
+            // Manejo de error opcional
+            console.error("Error registrando pedido en DB:", err);
+          });
+      }
+    }
+  }, [isApproved]);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md">

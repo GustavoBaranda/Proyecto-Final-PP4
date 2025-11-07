@@ -57,7 +57,7 @@ export function RestaurantApp({ tableNumber }) {
     return () => controller.abort()
   }, [])
 
-console.log(menuItems)
+// console.log(menuItems)
 
   const addToCart = (item) => {
     setCart((prevCart) => {

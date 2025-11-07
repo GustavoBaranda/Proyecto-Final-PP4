@@ -48,8 +48,24 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
           ? "pendiente"
           : undefined,
       accionFinal: accion
+    };
+    console.log("Pedido enviado:", JSON.stringify(pedido, null, 2));
+
+    // Si es efectivo o tarjeta, guardar en la base de datos
+    if (paymentMethod === "Efectivo" || paymentMethod === "Tarjeta") {
+      fetch(`${apiBase}/api/payments/create-order-db`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(pedido)
+      })
+        .then(res => res.json())
+        .then(data => {
+          console.log("Pedido guardado en DB:", data);
+        })
+        .catch(err => {
+          console.error("Error al guardar pedido en DB:", err);
+        });
     }
-    console.log("Pedido enviado:", JSON.stringify(pedido, null, 2))
 
     // Mensaje según acción
     if (accion === "Llamar al mozo") {
@@ -62,6 +78,11 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
       setFinalMessage(""); // Fallback por si hay otras acciones
     }
     setShowFinalModal(true);
+
+    // Guardar último pedido en localStorage si es MercadoPago
+    if (paymentMethod === "MercadoPago") {
+      localStorage.setItem("ultimoPedido", JSON.stringify(pedido));
+    }
   }
 
   const handleMercadoPago = async () => {
@@ -513,6 +534,12 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
                 <button
                   onClick={() => {
                     setShowFinalModal(false);
+                    setShowPayment(false);
+                    setPaymentMethod("");
+                    setEmail("");
+                    setNote("");
+                    setUserName("");
+                    setStep("cart");
                     if (typeof onRemoveItem === "function") {
                       // Limpia todos los items del carrito
                       items.forEach(item => onRemoveItem(item.id));
