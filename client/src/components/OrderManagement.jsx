@@ -45,17 +45,25 @@ export function OrderManagement() {
   }
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/payments/create-order-db`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.pedidos)) {
-          const pedidosTransformados = data.pedidos.map(transformarPedido)
-          setOrders(pedidosTransformados)
-        }
-      })
-      .catch((err) => {
-        console.error("Error al cargar pedidos:", err)
-      })
+    const cargarPedidos = () => {
+      const url = `${API_BASE}/api/payments/create-order-db?t=${Date.now()}`;
+      console.log('Refrescando pedidos:', new Date().toISOString());
+      fetch(url, { cache: 'no-store' })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && Array.isArray(data.pedidos)) {
+            const pedidosTransformados = data.pedidos.map(transformarPedido);
+            setOrders(pedidosTransformados);
+          }
+        })
+        .catch((err) => {
+          console.error("Error al cargar pedidos:", err);
+        });
+    };
+
+    cargarPedidos();
+    const intervalId = setInterval(cargarPedidos, 30000);
+    return () => clearInterval(intervalId);
   }, [])
 
   const statusColors = {
