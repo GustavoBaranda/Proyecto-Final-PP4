@@ -6,7 +6,9 @@ import {
   getPedidos,
   receiveWebhook,
   success,
+  getTodayPayments,
 } from '../controllers/payment.controller.js';
+import { authHandler } from "../middlewares/authHandler.js"
 
 const router = express.Router();
 
@@ -21,5 +23,7 @@ router.get('/failure', (req, res) => res.json({ message: 'Failure' }));
 router.get('/pending', (req, res) => res.json({ message: 'Pending' }));
 
 router.post('/webhook', receiveWebhook);
+
+router.get("/today", authHandler, getTodayPayments);
 
 export default router;

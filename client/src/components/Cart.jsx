@@ -31,11 +31,12 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
 
   function enviarPedidoFinal(accion) {
     const now = new Date();
-    const pedido = {
+    const payload = {
       mesa: tableNumber,
       usuario: userName,
-      fecha: now.toLocaleDateString(),
-      hora: now.toLocaleTimeString(),
+      fecha: now.toISOString().slice(0, 10),
+      hora: now.toISOString().slice(11, 19),
+      fechaHora: now.toISOString(),
       items: items,
       total: totalPrice,
       metodoPago: paymentMethod,
@@ -43,20 +44,20 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
       nota: note,
       estadoPago:
         paymentMethod === "MercadoPago"
-          ? "pagado"
+          ? "CONFIRMADO"
           : (paymentMethod === "Efectivo" || paymentMethod === "Tarjeta")
-          ? "pendiente"
+          ? "CONFIRMADO"
           : undefined,
       accionFinal: accion
     };
-    console.log("Pedido enviado:", JSON.stringify(pedido, null, 2));
+    console.log("Pedido enviado:", JSON.stringify(payload, null, 2));
 
     // Si es efectivo o tarjeta, guardar en la base de datos
     if (paymentMethod === "Efectivo" || paymentMethod === "Tarjeta") {
       fetch(`${apiBase}/api/payments/create-order-db`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(pedido)
+        body: JSON.stringify(payload)
       })
         .then(res => res.json())
         .then(data => {
@@ -81,7 +82,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
 
     // Guardar último pedido en localStorage si es MercadoPago
     if (paymentMethod === "MercadoPago") {
-      localStorage.setItem("ultimoPedido", JSON.stringify(pedido));
+      localStorage.setItem("ultimoPedido", JSON.stringify(payload));
     }
   }
 

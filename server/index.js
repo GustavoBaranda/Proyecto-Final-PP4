@@ -4,7 +4,7 @@ dotenv.config();
 import express from 'express';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
-import routes from './routes/index.js';
+import mainRoutes from './routes/main.routes.js';
 import { PORT } from './routes/config.js';
 import { corsHandler } from './middlewares/corsHandler.js';
 import { errorHandler } from './middlewares/errorHandler.js';
@@ -19,7 +19,7 @@ app.use(cookieParser()); // Middleware para parsear cookies
 app.use(morgan('dev'));
 
 // Todas las rutas definidas en server/routes/index.js
-app.use('/api', routes);
+app.use('/api', mainRoutes);
 
 // Ruta raíz informativa
 app.get('/', (req, res) => res.send('Proyecto final PP4 - API'));

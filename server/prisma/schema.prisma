@@ -102,7 +102,7 @@ enum EstadoPedido {
   PENDIENTE
   PAGADO
   EN_PREPARACION
-  DESPACHADO
+  LISTO
   ENTREGADO
 }
 
@@ -141,7 +141,7 @@ model Pago {
 enum MetodoPago {
   EFECTIVO
   TARJETA
-  APP
+  MERCADOPAGO
 }
 
 enum EstadoPago {

@@ -1,72 +1,69 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Clock, CheckCircle, XCircle, Eye, DollarSign, User, MapPin } from "lucide-react"
+import API_BASE from "../config/api"
 
 export function OrderManagement() {
-  const [orders, setOrders] = useState([
-    {
-      id: 1,
-      tableNumber: 3,
-      customerName: "Juan Pérez",
-      items: [
-        { name: "Hamburguesa Clásica", quantity: 2, precio: 12.99 },
-        { name: "Papas Fritas", quantity: 1, precio: 4.99 },
-        { name: "Coca Cola", quantity: 2, precio: 2.99 },
-      ],
-      total: 33.96,
-      status: "pending",
-      timestamp: "2024-01-15T14:30:00",
-      notes: "Sin cebolla en las hamburguesas",
-    },
-    {
-      id: 2,
-      tableNumber: 7,
-      customerName: "María García",
-      items: [
-        { name: "Hamburguesa BBQ", quantity: 1, precio: 14.99 },
-        { name: "Cerveza Artesanal", quantity: 1, precio: 5.99 },
-      ],
-      total: 20.98,
-      status: "preparing",
-      timestamp: "2024-01-15T14:15:00",
-      notes: "",
-    },
-    {
-      id: 3,
-      tableNumber: 2,
-      customerName: "Carlos López",
-      items: [
-        { name: "Hamburguesa Vegetariana", quantity: 1, precio: 13.99 },
-        { name: "Agua Mineral", quantity: 1, precio: 1.99 },
-      ],
-      total: 15.98,
-      status: "ready",
-      timestamp: "2024-01-15T14:00:00",
-      notes: "Para llevar",
-    },
-    {
-      id: 4,
-      tableNumber: 5,
-      customerName: "Ana Martínez",
-      items: [
-        { name: "Doble Cheeseburger", quantity: 1, precio: 16.99 },
-        { name: "Papas Fritas", quantity: 1, precio: 4.99 },
-        { name: "Milkshake", quantity: 1, precio: 6.99 },
-      ],
-      total: 28.97,
-      status: "completed",
-      timestamp: "2024-01-15T13:45:00",
-      notes: "",
-    },
-  ])
-
+  const [orders, setOrders] = useState([])
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [filterStatus, setFilterStatus] = useState("all")
+
+  // Mapeo de estados del backend a los usados en el frontend
+  const estadoMap = {
+    PENDIENTE: "pending",
+    EN_PREPARACION: "preparing",
+    LISTO: "ready",
+    ENTREGADO: "completed",
+    PAGADO: "paid",
+    CANCELADO: "cancelled",
+  }
+
+  const estadoBackendMap = {
+    pending: "PENDIENTE",
+    preparing: "EN_PREPARACION",
+    ready: "LISTO",
+    completed: "ENTREGADO",
+    paid: "PAGADO",
+    cancelled: "CANCELADO",
+  }
+
+  // Función para transformar el pedido del backend al formato del frontend
+  function transformarPedido(pedido) {
+    return {
+      id: pedido.id,
+      tableNumber: pedido.mesa?.numero ?? pedido.idMesa,
+      customerName: pedido.nombre,
+      items: pedido.detalles.map((det) => ({
+        name: det.productos[0]?.producto?.nombre ?? "Producto",
+        quantity: det.cantidad,
+        precio: det.productos[0]?.producto?.precio ?? 0,
+      })),
+      total: pedido.detalles.reduce((acc, det) => acc + Number(det.subtotal), 0),
+      status: estadoMap[pedido.estado] || "pending",
+      timestamp: pedido.fechaHora,
+      notes: "", // Puedes mapear notas si las tienes en el backend
+    }
+  }
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/payments/create-order-db`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.pedidos)) {
+          const pedidosTransformados = data.pedidos.map(transformarPedido)
+          setOrders(pedidosTransformados)
+        }
+      })
+      .catch((err) => {
+        console.error("Error al cargar pedidos:", err)
+      })
+  }, [])
 
   const statusColors = {
     pending: "bg-yellow-100 text-yellow-800",
     preparing: "bg-blue-100 text-blue-800",
     ready: "bg-green-100 text-green-800",
     completed: "bg-gray-100 text-gray-800",
+    paid: "bg-emerald-100 text-emerald-800",
     cancelled: "bg-red-100 text-red-800",
   }
 
@@ -74,7 +71,8 @@ export function OrderManagement() {
     pending: "Pendiente",
     preparing: "Preparando",
     ready: "Listo",
-    completed: "Completado",
+    completed: "Entregado",
+    paid: "Pagado",
     cancelled: "Cancelado",
   }
 
@@ -83,11 +81,37 @@ export function OrderManagement() {
     preparing: Clock,
     ready: CheckCircle,
     completed: CheckCircle,
+    paid: CheckCircle,
     cancelled: XCircle,
   }
 
-  const updateOrderStatus = (orderId, newStatus) => {
-    setOrders(orders.map((order) => (order.id === orderId ? { ...order, status: newStatus } : order)))
+  // Cambia esta función:
+  const updateOrderStatus = async (orderId, newStatus) => {
+    try {
+      const estadoBackend = estadoBackendMap[newStatus] || "PENDIENTE";
+      const res = await fetch(`${API_BASE}/api/payments/create-order-db/${orderId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ estado: estadoBackend }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        console.error("Respuesta del servidor:", data);
+        alert(
+          data.errors && data.errors.length
+            ? data.errors.join("\n")
+            : "No se pudo actualizar el estado del pedido."
+        );
+        throw new Error("Error al actualizar el estado");
+      }
+
+      setOrders(orders.map((order) =>
+        order.id === orderId ? { ...order, status: newStatus } : order
+      ));
+    } catch (err) {
+      console.error("Error al actualizar el estado del pedido:", err);
+    }
   }
 
   const filteredOrders = filterStatus === "all" ? orders : orders.filter((order) => order.status === filterStatus)
@@ -135,7 +159,7 @@ export function OrderManagement() {
       </div>
 
       {/* Lista de pedidos */}
-  <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
         {filteredOrders.map((order) => {
           const StatusIcon = statusIcons[order.status]
           return (

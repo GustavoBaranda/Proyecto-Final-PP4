@@ -1,34 +1,127 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { LogOut, ShoppingCart, BarChart3, Settings, Table, ClipboardList, Utensils } from "lucide-react"
 import { TableManagement } from "./TableManagement"
 import { OrderManagement } from "./OrderManagement"
-import { MenuManagement } from "./MenuManagement" // <-- Importa el componente
+import { MenuManagement } from "./MenuManagement" 
+import { UserManagement } from "./UserManagement"
+import API_BASE from "../config/api"
 
 export function AdminDashboard({ onLogout }) {
   const [activeTab, setActiveTab] = useState("overview")
+  const [summary, setSummary] = useState({
+    mesasActivas: 0,
+    pedidosPendientes: 0,
+    pedidosCompletados: 0,
+    ingresosDelDia: 0,
+  })
+  const [activity, setActivity] = useState([]);
+
+  const getAuthHeaders = () => {
+    const token = localStorage.getItem("token")
+    return token ? { Authorization: `Bearer ${token}` } : {}
+  }
+
+  const loadSummary = async () => {
+    try {
+      const headers = getAuthHeaders()
+      const [mesasRes, ordersRes, paymentsRes] = await Promise.all([
+        fetch(`${API_BASE}/api/mesas`, { headers }),
+        fetch(`${API_BASE}/api/orders`, { headers }),
+        fetch(`${API_BASE}/api/payments/today`, { headers }),
+      ])
+
+      const checkAndParse = async (res) => {
+        if (!res.ok) throw new Error(`Error ${res.status} en ${res.url}`)
+        return res.json()
+      }
+
+      const [mesas, orders, payments] = await Promise.all([
+        checkAndParse(mesasRes),
+        checkAndParse(ordersRes),
+        checkAndParse(paymentsRes),
+      ]);
+
+      console.log('Mesas resumen:', mesas);
+      console.log('Pedidos resumen:', orders);
+      console.log('Pagos resumen:', payments);
+
+      const mesasList = Array.isArray(mesas)
+        ? mesas
+        : Array.isArray(mesas?.mesas)
+          ? mesas.mesas
+          : Array.isArray(mesas?.data)
+            ? mesas.data
+            : [];
+
+      const pedidosList = Array.isArray(orders)
+        ? orders
+        : Array.isArray(orders?.pedidos)
+          ? orders.pedidos
+          : Array.isArray(orders?.data)
+            ? orders.data
+            : [];
+
+      const totalPagos = Number(payments?.total ?? payments?.data?.total);
+      const ingresos =
+        Number.isFinite(totalPagos) && !Number.isNaN(totalPagos)
+          ? totalPagos
+          : pedidosList.reduce((acum, pedido) => {
+              const pagos = Array.isArray(pedido.pagos) ? pedido.pagos : [];
+              return (
+                acum +
+                pagos.reduce((suma, pago) => suma + Number(pago?.monto ?? 0), 0)
+              );
+            }, 0);
+
+      const recientes = pedidosList
+        .filter((p) => p.fechaHora)
+        .sort((a, b) => new Date(b.fechaHora) - new Date(a.fechaHora))
+        .slice(0, 5)
+        .map((pedido) => ({
+          id: pedido.id,
+          mesa: pedido.mesa?.numero ?? pedido.idMesa,
+          estado: pedido.estado,
+          fechaHora: pedido.fechaHora,
+        }));
+
+      setSummary({
+        mesasActivas: mesasList.length,
+        pedidosPendientes: pedidosList.filter((o) => o.estado === 'PENDIENTE').length,
+        pedidosCompletados: pedidosList.filter((o) => o.estado === 'COMPLETADO' || o.estado === 'ENTREGADO').length,
+        ingresosDelDia: ingresos,
+      });
+      setActivity(recientes);
+    } catch (error) {
+      console.error("No se pudo cargar el resumen:", error)
+    }
+  }
+
+  useEffect(() => {
+    loadSummary()
+  }, [])
 
   const stats = [
     {
       title: "Mesas Activas",
-      value: "12",
+      value: summary.mesasActivas.toString(),
       icon: Table,
       color: "bg-blue-500",
     },
     {
       title: "Pedidos Pendientes",
-      value: "8",
+      value: summary.pedidosPendientes.toString(),
       icon: ClipboardList,
       color: "bg-orange-500",
     },
     {
       title: "Pedidos Completados",
-      value: "45",
+      value: summary.pedidosCompletados.toString(),
       icon: ShoppingCart,
       color: "bg-green-500",
     },
     {
       title: "Ingresos del Día",
-      value: "$2,450",
+      value: `$${summary.ingresosDelDia.toLocaleString()}`,
       icon: BarChart3,
       color: "bg-purple-500",
     },
@@ -68,27 +161,23 @@ export function AdminDashboard({ onLogout }) {
             <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6 mt-8">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Actividad Reciente</h3>
               <div className="space-y-4">
-                <div className="flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors rounded-lg">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm text-gray-700 font-medium">Mesa 5 - Pedido completado</span>
-                  </div>
-                  <span className="text-xs text-gray-400">Hace 2 min</span>
-                </div>
-                <div className="flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors rounded-lg">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                    <span className="text-sm text-gray-700 font-medium">Mesa 3 - Nuevo pedido</span>
-                  </div>
-                  <span className="text-xs text-gray-400">Hace 5 min</span>
-                </div>
-                <div className="flex items-center justify-between py-3 hover:bg-gray-50 transition-colors rounded-lg">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                    <span className="text-sm text-gray-700 font-medium">Mesa 8 - Cliente sentado</span>
-                  </div>
-                  <span className="text-xs text-gray-400">Hace 10 min</span>
-                </div>
+                {activity.length === 0 ? (
+                  <p className="text-sm text-gray-400">Sin actividad reciente.</p>
+                ) : (
+                  activity.map((item) => (
+                    <div key={item.id} className="flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                        <span className="text-sm text-gray-700 font-medium">
+                          Mesa {item.mesa} - Pedido {item.estado.toLowerCase()}
+                        </span>
+                      </div>
+                      <span className="text-xs text-gray-400">
+                        {new Date(item.fechaHora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -98,14 +187,9 @@ export function AdminDashboard({ onLogout }) {
       case "orders":
         return <OrderManagement />
       case "menu":
-        return <MenuManagement /> // <-- Nuevo caso
+        return <MenuManagement />
       case "settings":
-        return (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Configuración</h3>
-            <p className="text-gray-600">Panel de configuración en desarrollo...</p>
-          </div>
-        )
+        return <UserManagement />
       default:
         return null
     }

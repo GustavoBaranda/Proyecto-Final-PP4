@@ -13,7 +13,7 @@ import {
   updateEstadoPedido,
 } from '../services/order.service.js';
 import { createDetallePedido } from '../services/detail-order.service.js';
-import { createPago } from '../services/payment.service.js';
+import { createPago, getTodayTotal } from '../services/payment.service.js';
 
 const client = new MercadoPagoConfig({
   accessToken: MERCADOPAGO_ACCESS_TOKEN,
@@ -219,6 +219,15 @@ export const getPedidos = async (req, res, next) => {
       success: true,
       pedidos,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getTodayPayments = async (req, res, next) => {
+  try {
+    const total = await getTodayTotal();
+    res.json({ total });
   } catch (error) {
     next(error);
   }

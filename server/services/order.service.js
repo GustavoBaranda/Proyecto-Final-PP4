@@ -108,3 +108,16 @@ export async function validatePedido({ idMesa, nombre, email, estado, fechaHora 
     throw createAppError(404, `La mesa con id ${idMesa} no existe`, 'not_found');
   }
 }
+
+export async function listOrders() {
+  return prisma.pedido.findMany({
+    orderBy: { createdAt: "desc" },
+    include: {
+      mesa: true,
+      usuario: true,
+      detalles: {
+        include: { producto: true },
+      },
+    },
+  })
+}
