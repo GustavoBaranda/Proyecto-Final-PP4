@@ -132,7 +132,7 @@ export function AdminDashboard({ onLogout }) {
     { id: "tables", label: "Gestión de Mesas", icon: Table },
     { id: "orders", label: "Gestión de Pedidos", icon: ClipboardList },
     { id: "menu", label: "Gestión de Menú", icon: Utensils }, // <-- Nuevo ítem
-    { id: "settings", label: "Configuración", icon: Settings },
+    { id: "settings", label: "Gestión de Usuarios", icon: Settings },
   ]
 
   const renderContent = () => {
