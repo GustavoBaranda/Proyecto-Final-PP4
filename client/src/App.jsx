@@ -197,7 +197,7 @@ function SuccessPage() {
 
           pedido.fecha = fecha;
           pedido.hora = hora;
-          pedido.fechaHora = `${fecha}T${hora}`;
+          // pedido.fechaHora = `${fecha}T${hora}`;
           localStorage.setItem("ultimoPedido", JSON.stringify(pedido));
 
           fetch(`${API_BASE}/api/payments/create-order-db`, {
