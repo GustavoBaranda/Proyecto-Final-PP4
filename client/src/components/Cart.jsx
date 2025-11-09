@@ -36,7 +36,6 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
       usuario: userName,
       fecha,
       hora,
-      // fechaHora: `${fecha}T${hora}`,
       items,
       total: totalPrice,
       metodoPago: paymentMethod,
