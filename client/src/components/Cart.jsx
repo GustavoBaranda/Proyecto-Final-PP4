@@ -27,13 +27,16 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
 
   function enviarPedidoFinal(accion) {
     const now = new Date();
-    const isoNow = now.toISOString();
+    const pad = (value) => String(value).padStart(2, "0");
+    const fecha = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const hora = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
     const payload = {
       mesa: tableNumber,
       usuario: userName,
-      fecha: isoNow.slice(0, 10),
-      hora: now.toTimeString().slice(0, 8),
-      fechaHora: isoNow,
+      fecha,
+      hora,
+      fechaHora: `${fecha}T${hora}`,
       items,
       total: totalPrice,
       metodoPago: paymentMethod,

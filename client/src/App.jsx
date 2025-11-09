@@ -187,11 +187,17 @@ function SuccessPage() {
         }
 
         if (pedido) {
-          const baseDate = pedido.fechaHora ? new Date(pedido.fechaHora) : new Date();
-          const iso = baseDate.toISOString();
-          pedido.fecha ??= iso.slice(0, 10);
-          pedido.hora ??= baseDate.toTimeString().slice(0, 8);
-          pedido.fechaHora ??= iso;
+          const pad = (value) => String(value).padStart(2, "0");
+          const baseDate = pedido.fecha && pedido.hora
+            ? new Date(`${pedido.fecha}T${pedido.hora}`)
+            : new Date();
+
+          const fecha = `${baseDate.getFullYear()}-${pad(baseDate.getMonth() + 1)}-${pad(baseDate.getDate())}`;
+          const hora = `${pad(baseDate.getHours())}:${pad(baseDate.getMinutes())}:${pad(baseDate.getSeconds())}`;
+
+          pedido.fecha = fecha;
+          pedido.hora = hora;
+          pedido.fechaHora = `${fecha}T${hora}`;
           localStorage.setItem("ultimoPedido", JSON.stringify(pedido));
 
           fetch(`${API_BASE}/api/payments/create-order-db`, {
