@@ -27,14 +27,17 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
 
   function enviarPedidoFinal(accion) {
     const now = new Date();
+    const isoNow = now.toISOString();
     const payload = {
       mesa: tableNumber,
       usuario: userName,
-      fechaHora: now.toISOString(),
-      items: items,
+      fecha: isoNow.slice(0, 10),
+      hora: now.toTimeString().slice(0, 8),
+      fechaHora: isoNow,
+      items,
       total: totalPrice,
       metodoPago: paymentMethod,
-      email: email,
+      email,
       nota: note,
       estadoPago:
         paymentMethod === "MercadoPago"
