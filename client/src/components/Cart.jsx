@@ -1,11 +1,7 @@
 import { X, Minus, Plus, ShoppingBag, MessageSquare, User, ArrowRight, PhoneCall } from "lucide-react"
 import { useState, useEffect } from "react"
+import API_BASE from "../config/api.js"
 
-// const PRODUCCION = "https://proyecto-final-pp-4-back.vercel.app";  
- const PRODUCCION = "http://localhost:3000"; 
-const DESARROLLO_DEFAULT = "http://localhost:3000"; 
-const apiBase = process.env.NODE_ENV === "production" ? PRODUCCION : DESARROLLO_DEFAULT;
-//const apiBase = "https://proyecto-final-pp-4-back.vercel.app/api/payments/create-order/";  
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -34,8 +30,6 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
     const payload = {
       mesa: tableNumber,
       usuario: userName,
-      fecha: now.toISOString().slice(0, 10),
-      hora: now.toISOString().slice(11, 19),
       fechaHora: now.toISOString(),
       items: items,
       total: totalPrice,
@@ -54,7 +48,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
 
     // Si es efectivo o tarjeta, guardar en la base de datos
     if (paymentMethod === "Efectivo" || paymentMethod === "Tarjeta") {
-      fetch(`${apiBase}/api/payments/create-order-db`, {
+      fetch(`${API_BASE}/api/payments/create-order-db`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -88,7 +82,7 @@ export function Cart({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity, t
 
   const handleMercadoPago = async () => {
     try {
-      const res = await fetch(`${apiBase}/api/payments/create-order/`, {
+      const res = await fetch(`${API_BASE}/api/payments/create-order/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
