@@ -4,6 +4,7 @@ import { QRScanner } from "./components/QRScanner"
 import { RestaurantApp } from "./components/RestaurantApp"
 import { Login } from "./components/Login"
 import { AdminDashboard } from "./components/AdminDashboard"
+import API_BASE from "./config/api"
 
 function App() {
   const [tableNumber, setTableNumber] = useState(null)
@@ -177,7 +178,7 @@ function SuccessPage() {
     if (isApproved) {
       const pedidoStr = localStorage.getItem("ultimoPedido");
       if (pedidoStr) {
-        fetch("http://localhost:3000/api/payments/create-order-db", {
+        fetch(`${API_BASE}/api/payments/create-order-db`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: pedidoStr,
