@@ -153,7 +153,7 @@ export function Login({ onLogin }) {
           </form>
 
           <div className="mt-6 text-center">
-            <p className="text-xs text-gray-500">Credenciales de prueba: admin / admin123</p>
+            <p className="text-xs text-gray-500">Credenciales de prueba: admin@restaurant.com / admin123</p>
           </div>
         </div>
       </div>
