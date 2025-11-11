@@ -1,0 +1,19 @@
+
+node_modules
+npm-debug.log
+Dockerfile
+.dockerignore
+.git
+.gitignore
+.env
+.env.*
+.vscode
+.idea
+coverage
+test
+__tests__
+*.log
+
+# Archivos de CI/CD
+.github
+.gitlab-ci.yml

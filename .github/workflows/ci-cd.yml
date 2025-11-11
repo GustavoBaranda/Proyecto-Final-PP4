@@ -1,0 +1,71 @@
+name: CI/CD - Vercel (Front) + Render (Back) + DockerHub
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+jobs:
+  build-test-push:
+    name: Build, Test y Push a Docker Hub
+    runs-on: ubuntu-latest
+
+    steps:
+      - name:  Checkout del código
+        uses: actions/checkout@v4
+
+      - name:  Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+
+      - name:  Instalar dependencias raíz
+        run: npm ci
+
+       
+      - name:  Instalar dependencias del backend
+        run: |
+          cd server
+          npm ci
+
+      - name:  Instalar dependencias del frontend
+        run: |
+          cd client
+          npm ci
+
+      - name:  Correr tests (Jest)
+        run: npm test --if-present
+
+      - name:  Build imagen Docker - Frontend
+        env:
+          DOCKER_BUILDKIT: 1
+        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/restaurant-frontend:latest ./client
+
+      - name:  Build imagen Docker - Backend
+        env:
+          DOCKER_BUILDKIT: 1
+        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/restaurant-backend:latest ./server
+
+      - name:  Login a Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name:  Push imágenes a Docker Hub
+        run: |
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/restaurant-frontend:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/restaurant-backend:latest
+
+  deploy:
+    name:  Desplegar en Render
+    needs: build-test-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name:  Disparar deploy en Render
+        run: |
+          echo "Disparando deploy en Render..."
+          curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK }}
