@@ -66,20 +66,20 @@ jobs:
     steps:
       - name: Disparar redeploy en Render (Backend)
         run: |
-          echo "🚀 Disparando redeploy en Render..."
+          echo " Disparando redeploy en Render..."
           curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK }}
 
       - name: Disparar redeploy en Vercel (Frontend)
         id: vercel_deploy
         run: |
-          echo "⚡ Disparando redeploy en Vercel..."
+          echo " Disparando redeploy en Vercel..."
           RESPONSE=$(curl -X POST ${{ secrets.VERCEL_DEPLOY_HOOK }})
           echo "$RESPONSE"
           echo "response=$RESPONSE" >> $GITHUB_OUTPUT
 
       - name: Verificar estado de Vercel
         run: |
-          echo "✅ Vercel deployment iniciado correctamente"
+          echo " Vercel deployment iniciado correctamente"
           echo "Puedes verificar el estado en tu dashboard de Vercel"
 
   notify:
