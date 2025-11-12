@@ -82,7 +82,7 @@ describe('order.service', () => {
       expect(prismaMock.pedido.update).toHaveBeenCalledWith({
         where: { id: 3 },
         data: { estado: 'ENTREGADO' },
-      });
+      }); 
       expect(res).toEqual(updated);
     });
 
