@@ -1,0 +1,35 @@
+name: Deploy Frontend (Terraform + Vercel)
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+
+    steps:
+      - name:  Checkout del código
+        uses: actions/checkout@v4
+
+      - name:  Instalar Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name:  Configurar credenciales Vercel
+        run: |
+          echo "VERCEL_API_TOKEN=${{ secrets.VERCEL_API_TOKEN }}" >> $GITHUB_ENV
+
+      - name:  Inicializar Terraform
+        run: terraform init
+
+      - name:  Plan Terraform
+        run: terraform plan -input=false
+
+      - name:  Aplicar Terraform
+        run: terraform apply -auto-approve -input=false
