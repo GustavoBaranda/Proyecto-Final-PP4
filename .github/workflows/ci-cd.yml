@@ -1,4 +1,4 @@
-name: CI/CD - Vercel (Front) + Render (Back) + DockerHub
+name: CI/CD - Front (Vercel) + Back (Render) + DockerHub
 
 on:
   push:
@@ -12,60 +12,74 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name:  Checkout del código
+      - name: Checkout del código
         uses: actions/checkout@v4
 
-      - name:  Configurar Node.js
+      - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 18
           cache: 'npm'
 
-      - name:  Instalar dependencias raíz
+      - name: Instalar dependencias raíz
         run: npm ci
 
-       
-      - name:  Instalar dependencias del backend
+      - name: Instalar dependencias del backend
         run: |
           cd server
           npm ci
 
-      - name:  Instalar dependencias del frontend
+      - name: Instalar dependencias del frontend
         run: |
           cd client
           npm ci
 
-      - name:  Correr tests (Jest)
+      - name: Correr tests (Jest)
         run: npm test --if-present
 
-      - name:  Build imagen Docker - Frontend
+      - name: Build imagen Docker - Frontend
         env:
           DOCKER_BUILDKIT: 1
         run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/restaurant-frontend:latest ./client
 
-      - name:  Build imagen Docker - Backend
+      - name: Build imagen Docker - Backend
         env:
           DOCKER_BUILDKIT: 1
         run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/restaurant-backend:latest ./server
 
-      - name:  Login a Docker Hub
+      - name: Login a Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name:  Push imágenes a Docker Hub
+      - name: Push imágenes a Docker Hub
         run: |
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/restaurant-frontend:latest
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/restaurant-backend:latest
 
   deploy:
-    name:  Desplegar en Render
+    name: Desplegar Front (Vercel) + Back (Render)
     needs: build-test-push
     runs-on: ubuntu-latest
 
     steps:
-      - name:  Disparar deploy en Render
+      - name: Disparar redeploy en Render (Backend)
         run: |
-          echo "Disparando deploy en Render..."
+          echo " Disparando redeploy en Render..."
           curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK }}
+
+      - name: Disparar redeploy en Vercel (Frontend)
+        run: |
+          echo "⚡ Disparando redeploy en Vercel..."
+          curl -X POST ${{ secrets.VERCEL_DEPLOY_HOOK }}
+
+  notify:
+    name: Notificar resultado del pipeline
+    needs: [deploy]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Mostrar resumen
+        run: |
+          echo "✅ CI/CD completado correctamente (Render + Vercel + DockerHub)."

@@ -4,7 +4,8 @@ on:
   push:
     branches:
       - master
-
+    paths:
+      - 'infra/**'
 jobs:
   terraform:
     runs-on: ubuntu-latest
