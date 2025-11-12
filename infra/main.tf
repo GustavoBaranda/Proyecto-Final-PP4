@@ -13,14 +13,15 @@ provider "vercel" {
 
 
 resource "vercel_project" "frontend" {
-  name      = "proyecto-final-pp4 frontend"
+  name      = "proyecto-final-pp4-frontend"
   framework = "vite"
 
-  git_repository {
+  git_repository = {
     type = "github"
     repo = "GustavoBaranda/Proyecto-Final-PP4"
   }
 }
+
 
 
 resource "vercel_project_environment_variable" "node_env" {
