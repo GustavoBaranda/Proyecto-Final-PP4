@@ -4,6 +4,25 @@ import { hashPassword } from '../utils/hashPassword.js';
 const prisma = new PrismaClient();
 
 async function main() {
+  // BORRAR TODO: eliminar datos existentes en orden para respetar FKs
+  console.log('🔄 Limpiando la base de datos antes del seed...');
+  try {
+    // Orden de borrado para respetar relaciones
+    await prisma.productoDetallePedido.deleteMany();
+    await prisma.detallePedido.deleteMany();
+    await prisma.pago.deleteMany();
+    await prisma.pedido.deleteMany();
+    await prisma.mesa.deleteMany();
+    await prisma.producto.deleteMany();
+    // Usuarios (ambos modelos si existen)
+    try { await prisma.user.deleteMany(); } catch (e) { /* ignore if model not present */ }
+    try { await prisma.usuario.deleteMany(); } catch (e) { /* ignore if model not present */ }
+    console.log('🗑️  Borrado completo de tablas (deleteMany).');
+  } catch (e) {
+    console.error('Error al limpiar la base de datos antes del seed:', e);
+    // continuar para intentar insertar los seeds
+  }
+
   // Seed de productos
  const products = [
     {
