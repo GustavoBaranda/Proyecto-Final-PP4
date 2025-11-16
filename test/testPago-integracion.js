@@ -7,11 +7,10 @@ const prismaMock = {
     findMany: jest.fn(),
   },
   pedido: {
-    findUnique: jest.fn(), // por si en algún futuro la lógica la requiere
+    findUnique: jest.fn(),
   },
 };
 
-// Registrar el mock de prisma ANTES de importar el servicio
 jest.unstable_mockModule('../server/config/prisma.js', () => ({ default: prismaMock }));
 
 let paymentService;

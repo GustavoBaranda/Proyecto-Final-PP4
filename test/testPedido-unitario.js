@@ -19,7 +19,6 @@ const prismaMock = {
   },
 };
 
-// mockear prisma ANTES de importar order.service
 jest.unstable_mockModule('../server/config/prisma.js', () => ({ default: prismaMock }));
 
 let orderService;
