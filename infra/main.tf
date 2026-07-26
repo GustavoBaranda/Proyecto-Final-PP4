@@ -13,8 +13,9 @@ provider "vercel" {
 
 
 resource "vercel_project" "frontend" {
-  name      = "proyecto-final-pp4-frontend"
-  framework = "vite"
+  name           = "proyecto-final-pp4-frontend"
+  framework      = "vite"
+  root_directory = "client"
 
   git_repository = {
     type = "github"
