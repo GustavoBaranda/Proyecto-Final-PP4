@@ -28,8 +28,17 @@ jobs:
       - name: Inicializar Terraform
         run: terraform init
 
+      - name: Importar proyecto Vercel existente (si ya existe)
+        env:
+          VERCEL_API_TOKEN: ${{ secrets.VERCEL_API_TOKEN }}
+        run: |
+          terraform import \
+            -var="vercel_api_token=$VERCEL_API_TOKEN" \
+            vercel_project.frontend "${{ secrets.VERCEL_PROJECT_ID }}" || true
+
       - name: Plan Terraform
         run: terraform plan -input=false
 
       - name: Aplicar Terraform
         run: terraform apply -auto-approve -input=false
+
