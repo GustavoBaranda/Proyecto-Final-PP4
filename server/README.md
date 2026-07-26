@@ -1,148 +1,511 @@
-# Sistema de Gestión de Restaurante - Backend
+# ⚙️ Backend — Restaurant Order System API
 
-Este es el backend para el Sistema de Gestión de Restaurante, desarrollado con Node.js, Express y Prisma ORM con PostgreSQL. El proyecto utiliza módulos ES (ECMAScript) en lugar de CommonJS.
+API REST construida con **Express 5 + Prisma + PostgreSQL** que gestiona el sistema de pedidos del restaurante, autenticación JWT, integración con MercadoPago y exposición de métricas para Prometheus.
 
-## Requisitos Previos
+---
 
-Antes de comenzar, asegúrate de tener instalado:
+## 📋 Tabla de Contenidos
 
-- [Node.js](https://nodejs.org/) (v16 o superior)
-- [Docker](https://www.docker.com/) y [Docker Compose](https://docs.docker.com/compose/install/)
-- [Git](https://git-scm.com/)
+- [Características](#características)
+- [Tecnologías](#tecnologías)
+- [Estructura del Proyecto](#estructura-del-proyecto)
+- [Instalación y Desarrollo](#instalación-y-desarrollo)
+- [Variables de Entorno](#variables-de-entorno)
+- [Modelos de Base de Datos](#modelos-de-base-de-datos)
+- [Endpoints de la API](#endpoints-de-la-api)
+- [Autenticación y Roles](#autenticación-y-roles)
+- [Middlewares](#middlewares)
+- [Validaciones](#validaciones)
+- [Seed de Base de Datos](#seed-de-base-de-datos)
+- [Métricas Prometheus](#métricas-prometheus)
+- [Docker y Deploy](#docker-y-deploy)
 
-## Configuración Inicial
+---
 
-### 1. Clonar el Repositorio
+## ✨ Características
 
-```bash
-git clone <URL_DEL_REPOSITORIO>
-cd Proyecto-Final-PP4/server
+- 🔐 **Autenticación JWT** con cookies y headers (`Authorization` / `x-access-token`)
+- 🛡️ **Autorización por roles** — `USER` y `ADMIN`
+- 📦 **ORM con Prisma 6** sobre PostgreSQL
+- 💳 **Integración MercadoPago** — Creación de preferencias, webhooks y redirecciones
+- 📊 **Métricas Prometheus** con `prom-client` (latencia, errores, requests activas)
+- 🚦 **Rate limiting** para proteger endpoints públicos
+- ✅ **Validación de requests** con Zod
+- 🌐 **CORS** configurable por ambiente
+
+---
+
+## 🛠️ Tecnologías
+
+| Paquete | Versión | Uso |
+|---------|---------|-----|
+| `express` | 5.1.0 | Framework HTTP |
+| `@prisma/client` | 6.16.1 | ORM / acceso a base de datos |
+| `prisma` | 6.16.1 | CLI de migraciones |
+| `jsonwebtoken` | 9.0.2 | Generación y verificación de JWT |
+| `bcryptjs` | 3.0.2 | Hash de contraseñas |
+| `zod` | 3.25.28 | Validación de schemas |
+| `mercadopago` | ^2.9.0 | SDK oficial de MercadoPago |
+| `prom-client` | ^15.1.3 | Métricas para Prometheus |
+| `express-rate-limit` | 7.5.0 | Rate limiting |
+| `cors` | 2.8.5 | Configuración de CORS |
+| `cookie-parser` | ^1.4.7 | Parseo de cookies |
+| `morgan` | 1.10.1 | Logging de requests HTTP |
+| `dotenv` | 17.2.2 | Variables de entorno |
+
+---
+
+## 📁 Estructura del Proyecto
+
+```
+server/
+├── index.js                    # Entry point — configura Express y middlewares
+│
+├── routes/
+│   ├── config.js               # Variables de entorno exportadas (PORT, DB, MP...)
+│   ├── index.js                # Ensamblador de rutas (router de /api)
+│   ├── main.routes.js          # Importa y re-exporta index.js
+│   ├── user.routes.js          # Rutas de /api/users
+│   ├── product.routes.js       # Rutas de /api/products
+│   ├── mesa.routes.js          # Rutas de /api/mesas
+│   ├── order.routes.js         # Rutas de /api/orders
+│   └── payment.routes.js       # Rutas de /api/payments
+│
+├── controllers/
+│   ├── user.controller.js      # Login, logout, CRUD de usuarios
+│   ├── product.controller.js   # CRUD de productos del menú
+│   ├── mesa.controller.js      # CRUD de mesas
+│   ├── order.controller.js     # Gestión de pedidos
+│   └── payment.controller.js   # MercadoPago, webhook, registro de pedidos
+│
+├── services/
+│   ├── user.service.js         # Lógica de negocio de usuarios (Prisma)
+│   ├── product.service.js      # Lógica de negocio de productos
+│   ├── mesa.service.js         # Lógica de negocio de mesas
+│   ├── order.service.js        # Creación y actualización de pedidos
+│   ├── detail-order.service.js # Creación de detalles de pedido
+│   └── payment.service.js      # Registro de pagos y totales del día
+│
+├── middlewares/
+│   ├── authHandler.js          # Verificación de JWT y control de roles
+│   ├── corsHandler.js          # Configuración CORS unificada
+│   ├── errorHandler.js         # Manejador global de errores
+│   ├── prometheus.js           # Middleware de métricas + registro de prom-client
+│   ├── rateLimiterHandler.js   # Configuración de rate limiting
+│   └── validationHandler.js    # Middleware de validación con Zod
+│
+├── utils/
+│   ├── auth.js                 # Helper de autenticación
+│   ├── createAppError.js       # Factory de errores estructurados
+│   ├── errors.js               # Definición de tipos de errores
+│   ├── hashPassword.js         # bcryptjs wrapper
+│   └── jwt.js                  # signToken / verifyToken
+│
+├── prisma/
+│   ├── schema.prisma           # Modelos de la base de datos
+│   ├── seed.js                 # Script de datos iniciales
+│   └── migrations/             # Historial de migraciones SQL
+│
+├── test/                       # Tests del backend
+├── Dockerfile                  # Imagen Node.js + Prisma
+├── vercel.json                 # Headers CORS para deploy en Vercel
+├── .prettierrc                 # Formato de código
+└── package.json
 ```
 
-### 2. Instalar Dependencias
+---
+
+## ⚙️ Instalación y Desarrollo
+
+### 1. Instalar dependencias
 
 ```bash
+cd server
 npm install
 ```
 
-### 3. Configurar Variables de Entorno
-
-El archivo `.env` ya está configurado con los valores predeterminados para desarrollo local. Si necesitas personalizarlo, puedes modificar las siguientes variables:
-
-```
-DATABASE_URL="postgresql://myuser:mypassword@localhost:5432/mydatabase?schema=public"
-```
-
-## Iniciar la Base de Datos
-
-### 1. Levantar el Contenedor de PostgreSQL
+### 2. Configurar variables de entorno
 
 ```bash
-docker-compose up -d
+cp .env.example .env
+# Editar .env con tus credenciales
 ```
 
-Esto iniciará un contenedor de PostgreSQL con las credenciales configuradas en el archivo `.env`.
-
-### 2. Ejecutar Migraciones de Prisma
-
-Para crear las tablas en la base de datos según el esquema definido:
+### 3. Configurar la base de datos
 
 ```bash
+# Generar el cliente de Prisma
+npm run prisma:generate
+
+# Crear las tablas en la base de datos
 npm run prisma:migrate
+
+# (Opcional) Cargar datos de prueba
+npx prisma db seed
 ```
 
-Para generar el cliente de Prisma:
+### 4. Iniciar el servidor
 
 ```bash
-npm run prisma:migrate
-```
-
-### 3. (Opcional) Explorar la Base de Datos con Prisma Studio
-
-```bash
-npm run prisma:studio
-```
-
-Esto abrirá una interfaz web en `http://localhost:5555` donde podrás explorar y modificar los datos.
-
-## Iniciar el Servidor
-
-### Modo Desarrollo (con recarga automática)
-
-```bash
+# Modo desarrollo (con hot reload)
 npm run dev
-```
 
-### Modo Producción
-
-```bash
+# Modo producción
 npm start
 ```
 
-El servidor estará disponible en `http://localhost:3000`.
+El servidor estará disponible en **http://localhost:8000**
 
-## Estructura del Proyecto
+### Scripts disponibles
 
-- `/config` - Configuraciones del servidor
-- `/controllers` - Controladores para manejar las solicitudes HTTP
-- `/prisma` - Esquema de Prisma y migraciones
-- `/routes` - Definición de rutas de la API
-- `/services` - Lógica de negocio
-- `/utils` - Utilidades y funciones auxiliares
+| Script | Descripción |
+|--------|-------------|
+| `npm start` | Inicia con `node index.js` |
+| `npm run dev` | Inicia con `node --watch index.js` (hot reload) |
+| `npm run prisma:generate` | Genera el cliente de Prisma |
+| `npm run prisma:migrate` | Crea y aplica migraciones |
+| `npm run prisma:studio` | Abre Prisma Studio (UI visual de la DB) |
 
-## Modelos de Datos
+---
 
-El sistema incluye los siguientes modelos principales:
+## 🔐 Variables de Entorno
 
-- **User**: Usuarios del sistema con autenticación
-- **Usuario**: Personal del restaurante (meseros, cocineros, etc.)
-- **Mesa**: Mesas del restaurante
-- **Producto**: Productos/platos disponibles
-- **Pedido**: Órdenes realizadas por los clientes
-- **DetallePedido**: Detalles de cada pedido
-- **ProductoDetallePedido**: Relación entre productos y detalles de pedidos
-- **Pago**: Registro de pagos realizados
+Crear un archivo `.env` en la raíz de `server/`:
 
-## API Endpoints
+```env
+# Base de datos PostgreSQL
+DATABASE_URL=postgres://user:password@localhost:5432/mydb?sslmode=disable
 
-- `GET /` - Verificar que la API está funcionando
-- `GET /api/users` - Obtener todos los usuarios
-- `GET /api/users/:id` - Obtener un usuario por ID
-- `POST /api/users` - Crear un nuevo usuario
-- `PUT /api/users/:id` - Actualizar un usuario existente
+# Servidor
+PORT=8000
+NODE_ENV=development
 
-### Probar la API
+# JWT — clave secreta para firmar tokens
+JWT_SECRET=mi_secreto_muy_seguro
 
-Puedes usar herramientas como [Postman](https://www.postman.com/) o [Insomnia](https://insomnia.rest/) para probar los endpoints de la API. También puedes usar curl desde la línea de comandos.
+# MercadoPago
+MERCADOPAGO_ACCESS_TOKEN=APP_USR-XXXXXXXX-XXXXXXXX-XXXXXXXXXXXXXXXX
+MERCADOPAGO_BASE_URL=https://tu-backend.onrender.com
+MERCADOPAGO_NOTIFY_URL=https://tu-backend.onrender.com/api/payments/webhook
 
-## Comandos Útiles
+# URL del frontend (para redirecciones post-pago)
+FRONTEND_URL=http://localhost:5173
+```
 
-- `npm run dev` - Inicia el servidor en modo desarrollo con recarga automática
-- `npm start` - Inicia el servidor en modo producción
-- `npm run prisma:generate` - Genera el cliente de Prisma
-- `npm run prisma:migrate` - Ejecuta las migraciones pendientes
-- `npm run prisma:studio` - Abre Prisma Studio para explorar la base de datos
+---
 
-## Solución de Problemas Comunes
+## 🗄️ Modelos de Base de Datos
 
-### Error de conexión a la base de datos
+El schema de Prisma define los siguientes modelos:
 
-Si encuentras errores de conexión a la base de datos:
+```
+┌──────────┐     ┌──────────┐     ┌──────────────────┐
+│   User   │     │ Producto │     │  DetallePedido   │
+│─────────-│     │──────────│     │──────────────────│
+│ id       │     │ id       │     │ id               │
+│ email    │     │ nombre   │     │ idPedido  ──────→│
+│ name     │     │ descripción│   │ cantidad         │
+│ password │     │ precio   │     │ subtotal         │
+│ role     │     │ imagenUrl│     └──────────────────┘
+└──────────┘     │ categoria│              │
+                 │ estado   │     ┌────────▼─────────┐
+┌──────────┐     └──────────┘     │ProductoDetalle   │
+│  Mesa    │                      │Pedido            │
+│──────────│     ┌──────────┐     │──────────────────│
+│ id       │     │  Pedido  │     │ idProducto       │
+│ numero   │     │──────────│     │ idDetalle        │
+│ locacion │     │ id       │     └──────────────────┘
+│ estado   │←────│ idMesa   │
+│ capacity │     │ idCliente│     ┌──────────┐
+└──────────┘     │ estado   │     │   Pago   │
+                 │ fechaHora│     │──────────│
+                 │ nombre   │←────│ idPedido │
+                 │ email    │     │ metodo   │
+                 └──────────┘     │ estado   │
+                                  │ monto    │
+                                  └──────────┘
+```
 
-1. Verifica que el contenedor de Docker esté en ejecución: `docker ps`
-2. Asegúrate de que las credenciales en el archivo `.env` coincidan con las del `docker-compose.yml`
-3. Intenta reiniciar el contenedor: `docker-compose down && docker-compose up -d`
+### Enums
 
-### Error al ejecutar migraciones
+| Enum | Valores |
+|------|---------|
+| `Role` | `USER`, `ADMIN` |
+| `RolUsuario` | `MESERO`, `COCINERO`, `ADMIN` |
+| `EstadoMesa` | `HABILITADO`, `OCUPADO`, `RESERVADO` |
+| `EstadoPedido` | `PENDIENTE`, `PAGADO`, `EN_PREPARACION`, `LISTO`, `ENTREGADO` |
+| `Estado` (Producto) | `Disponible`, `Agotado`, `Proximamente` |
+| `MetodoPago` | `EFECTIVO`, `TARJETA`, `MERCADOPAGO` |
+| `EstadoPago` | `PENDIENTE`, `CONFIRMADO` |
 
-Si las migraciones fallan:
+---
 
-1. Asegúrate de que la base de datos esté en ejecución
-2. Verifica que no haya errores de sintaxis en el esquema de Prisma
-3. Intenta ejecutar: `npx prisma migrate reset` (¡CUIDADO! Esto eliminará todos los datos)
+## 📡 Endpoints de la API
 
-## Consideraciones de Seguridad
+**Base URL:** `http://localhost:8000/api`
 
-- El archivo `.env` contiene información sensible. No lo incluyas en el control de versiones.
-- Las contraseñas de los usuarios se almacenan hasheadas utilizando bcrypt.
-- La API utiliza JWT (JSON Web Tokens) para la autenticación.
+### 🔑 Autenticación — `/api/users`
+
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| `POST` | `/users/login` | ❌ Público | Login con email y contraseña. Retorna JWT en cookie |
+| `POST` | `/users/logout` | ❌ Público | Limpia la cookie de sesión |
+| `GET` | `/users` | 🔒 ADMIN | Lista todos los usuarios |
+| `GET` | `/users/:id` | 🔒 ADMIN | Obtiene usuario por ID |
+| `GET` | `/users/email/:email` | 🔒 ADMIN | Obtiene usuario por email |
+| `POST` | `/users` | 🔒 ADMIN | Crea un nuevo usuario |
+| `PUT` | `/users/:id` | 🔒 ADMIN | Actualiza un usuario |
+| `DELETE` | `/users/:id` | 🔒 ADMIN | Elimina un usuario |
+
+**Login — Body de ejemplo:**
+```json
+{
+  "email": "admin@restaurant.com",
+  "password": "admin123"
+}
+```
+
+---
+
+### 🍔 Productos — `/api/products`
+
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| `GET` | `/products` | ❌ Público | Lista todos los productos del menú |
+| `POST` | `/products` | 🔒 ADMIN | Crea un nuevo producto |
+| `PUT` | `/products/:id` | 🔒 ADMIN | Actualiza un producto |
+| `DELETE` | `/products/:id` | 🔒 ADMIN | Elimina un producto |
+
+**Crear producto — Body de ejemplo:**
+```json
+{
+  "nombre": "Hamburguesa Clásica",
+  "descripcion": "Carne de res, lechuga, tomate y salsa especial",
+  "precio": 12.99,
+  "imagenUrl": "/classic-hamburger.jpg",
+  "categoria": "hamburguesas",
+  "estado": "Disponible"
+}
+```
+
+---
+
+### 🪑 Mesas — `/api/mesas`
+
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| `GET` | `/mesas` | ❌ Público | Lista todas las mesas |
+| `GET` | `/mesas/:id` | ❌ Público | Obtiene mesa por ID |
+| `POST` | `/mesas` | 🔒 ADMIN | Crea una nueva mesa |
+| `PUT` | `/mesas/:id` | 🔒 ADMIN | Actualiza estado/datos de una mesa |
+| `DELETE` | `/mesas/:id` | 🔒 ADMIN | Elimina una mesa |
+
+---
+
+### 📋 Pedidos — `/api/orders`
+
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| `GET` | `/orders` | ❌ Público | Lista pedidos (filtrable por estado: `?estado=PENDIENTE`) |
+
+---
+
+### 💳 Pagos — `/api/payments`
+
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| `POST` | `/payments/create-order` | ❌ Público | Crea preferencia de pago en MercadoPago |
+| `POST` | `/payments/create-order-db` | ❌ Público | Registra el pedido en la DB (post-pago exitoso) |
+| `GET` | `/payments/create-order-db` | ❌ Público | Lista pedidos registrados (alias de orders) |
+| `PATCH` | `/payments/create-order-db/:id` | ❌ Público | Actualiza estado de un pedido |
+| `GET` | `/payments/success` | ❌ Público | Redirección post-pago exitoso de MercadoPago |
+| `GET` | `/payments/failure` | ❌ Público | Redirección pago fallido |
+| `GET` | `/payments/pending` | ❌ Público | Redirección pago pendiente |
+| `POST` | `/payments/webhook` | ❌ Público | Webhook de MercadoPago |
+| `GET` | `/payments/today` | 🔒 Auth | Total recaudado hoy |
+
+**Crear orden MercadoPago — Body de ejemplo:**
+```json
+{
+  "items": [
+    {
+      "title": "Hamburguesa Clásica",
+      "unit_price": 12.99,
+      "quantity": 2
+    }
+  ],
+  "payer": {
+    "email": "cliente@ejemplo.com"
+  }
+}
+```
+
+**Registrar pedido en DB — Body de ejemplo:**
+```json
+{
+  "mesa": 3,
+  "usuario": "Juan Pérez",
+  "email": "juan@ejemplo.com",
+  "fecha": "2026-07-26",
+  "hora": "14:30:00",
+  "items": [
+    { "id": 1, "quantity": 2, "price": 12.99 }
+  ],
+  "total": 25.98,
+  "metodoPago": "MERCADOPAGO",
+  "estadoPago": "CONFIRMADO"
+}
+```
+
+---
+
+### 📊 Sistema
+
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| `GET` | `/api/status` | ❌ Público | Health check de la API |
+| `GET` | `/metrics` | ❌ Público | Métricas en formato Prometheus |
+| `GET` | `/` | ❌ Público | Mensaje informativo |
+
+---
+
+## 🔐 Autenticación y Roles
+
+El sistema usa **JWT** con soporte de múltiples formas de envío del token:
+
+```
+Cookie: token=eyJhbGciOiJIUzI1NiJ9...
+  — o —
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
+  — o —
+x-access-token: eyJhbGciOiJIUzI1NiJ9...
+```
+
+### Middlewares de autenticación
+
+- **`authMiddleware(roles[])`** — Middleware configurable que verifica el token y valida que el rol del usuario esté en la lista de roles permitidos.
+- **`adminMiddleware`** — Atajo de `authMiddleware(['ADMIN'])`.
+- **`authHandler`** — Variante simplificada que acepta `USER` o `ADMIN`.
+
+### Flujo de login
+
+```
+POST /api/users/login
+  → Verifica email/password con bcryptjs
+  → Genera JWT firmado con JWT_SECRET
+  → Setea cookie httpOnly "token"
+  → Retorna { token, user }
+```
+
+---
+
+## 🔧 Middlewares
+
+| Middleware | Archivo | Descripción |
+|-----------|---------|-------------|
+| **CORS** | `corsHandler.js` | Permite orígenes configurados (localhost + producción) |
+| **Auth** | `authHandler.js` | Verificación JWT y roles |
+| **Error Handler** | `errorHandler.js` | Captura todos los errores y retorna respuesta estructurada |
+| **Prometheus** | `prometheus.js` | Captura latencia, total de requests, errores y requests activas |
+| **Rate Limiter** | `rateLimiterHandler.js` | Protege contra abuso (configurable por endpoint) |
+| **Validation** | `validationHandler.js` | Valida body de requests usando schemas Zod |
+
+---
+
+## ✅ Validaciones
+
+Las validaciones usan **Zod**. El middleware de validación (`validationHandler.js`) recibe un schema y retorna un middleware de Express que rechaza requests con datos inválidos.
+
+Ejemplo de uso en una ruta:
+
+```js
+router.post('/', adminMiddleware, validate(createProductSchema), createProduct);
+```
+
+---
+
+## 🌱 Seed de Base de Datos
+
+El archivo `prisma/seed.js` carga los datos iniciales:
+
+### Productos sembrados (16 items)
+- 🍔 **Hamburguesas** — Clásica, BBQ, Veggie, Doble
+- 🍺 **Cervezas** — IPA, Lager, Stout, Sin Alcohol
+- 🥤 **Gaseosas** — Coca Cola, Sprite, Fanta, Tónica, y sus variantes
+- 🍟 **Acompañamientos** — Papas Fritas, Ensalada
+
+### Mesas sembradas (5 mesas)
+| N° | Ubicación | Capacidad |
+|----|-----------|-----------|
+| 1 | Interior | 4 |
+| 2 | Interior | 2 |
+| 3 | Terraza | 6 |
+| 4 | Terraza | 4 |
+| 5 | Interior | 8 |
+
+### Usuario administrador inicial
+
+| Campo | Valor |
+|-------|-------|
+| **Email** | `admin@restaurant.com` |
+| **Password** | `admin123` |
+| **Rol** | `ADMIN` |
+
+> ⚠️ Cambiar la contraseña del administrador antes de llevar a producción.
+
+**Ejecutar el seed manualmente:**
+```bash
+npx prisma db seed
+# o
+node prisma/seed.js
+```
+
+---
+
+## 📊 Métricas Prometheus
+
+El endpoint `GET /metrics` expone todas las métricas en formato texto de Prometheus:
+
+| Métrica | Tipo | Labels |
+|---------|------|--------|
+| `http_request_duration_seconds` | Histogram | `method`, `route`, `status_code` |
+| `http_requests_total` | Counter | `method`, `route`, `status_code` |
+| `http_request_errors_total` | Counter | `method`, `route`, `status_code` |
+| `http_response_size_bytes` | Histogram | `method`, `route`, `status_code` |
+| `http_requests_in_progress` | Gauge | `method`, `route` |
+
+Además se exponen automáticamente las **métricas por defecto de Node.js**: uso de CPU, memoria heap, garbage collector, event loop lag, etc.
+
+---
+
+## 🐳 Docker y Deploy
+
+### Docker local
+
+```bash
+# Construir la imagen
+docker build -t restaurant-backend ./server
+
+# Correr el contenedor
+docker run -p 8000:8000 \
+  -e DATABASE_URL=postgres://user:password@host:5432/mydb \
+  -e JWT_SECRET=mi_secreto \
+  -e MERCADOPAGO_ACCESS_TOKEN=mi_token \
+  restaurant-backend
+```
+
+### Deploy en Render
+
+El backend está desplegado en **Render** como Web Service con las siguientes variables de entorno configuradas en el dashboard.
+
+El redeploy se dispara automáticamente desde GitHub Actions en cada push a `master` mediante el **Render Deploy Hook**.
+
+**URL de producción:** `https://server-ocdr.onrender.com`
+
+### Migraciones en producción
+
+En el contexto de Docker Compose, el servicio `seed` ejecuta automáticamente:
+
+```bash
+npx prisma migrate deploy && node prisma/seed.js
+```
